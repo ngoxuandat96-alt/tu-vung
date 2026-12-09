@@ -763,6 +763,178 @@ function renderStats() {
 
 
 
+// ================= Bộ tra cứu (dùng chung với extension) =================
+const DICT_API = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+
+function lemmaCandidates(word) {
+  const w = word.toLowerCase();
+  const out = [w];
+  if (!/^[a-z]+$/.test(w) || w.length < 4) return out;
+  const undouble = (s) => (/([b-df-hj-np-tv-z])\1$/.test(s) ? s.slice(0, -1) : null);
+  if (w.endsWith("ies") || w.endsWith("ied")) out.push(w.slice(0, -3) + "y");
+  if (w.endsWith("ing")) {
+    const b = w.slice(0, -3);
+    out.push(b, b + "e", undouble(b));
+  }
+  if (w.endsWith("ed")) {
+    const b = w.slice(0, -2);
+    out.push(w.slice(0, -1), b, undouble(b));
+  }
+  if (w.endsWith("es")) out.push(w.slice(0, -2));
+  if (w.endsWith("s") && !w.endsWith("ss")) out.push(w.slice(0, -1));
+  return [...new Set(out.filter(Boolean))];
+}
+
+function parseDict(entries) {
+  const phon = entries.flatMap((e) => e.phonetics || []);
+  const us = phon.find((p) => p.text && /-us\.mp3$/.test(p.audio || ""));
+  const ipa = (us && us.text) || (entries.find((e) => e.phonetic) || {}).phonetic ||
+    (phon.find((p) => p.text) || {}).text || "";
+  const withAudio = phon.filter((p) => p.audio);
+  const audio = (withAudio.find((p) => /-us\.mp3$/.test(p.audio)) || withAudio[0] || {}).audio || "";
+  const pos = [...new Set(entries.flatMap((e) => (e.meanings || []).map((m) => m.partOfSpeech)).filter(Boolean))];
+  // Ví dụ trong từ điển, dùng dự phòng khi Tatoeba không có câu
+  const examples = entries.flatMap((e) => (e.meanings || []).flatMap((m) =>
+    (m.definitions || []).map((d) => d.example))).filter(Boolean);
+  return { ipa, audio, pos, examples };
+}
+
+async function fetchDict(word) {
+  for (const cand of lemmaCandidates(word)) {
+    const res = await fetch(DICT_API + encodeURIComponent(cand));
+    if (res.status === 404) continue;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) continue;
+    return { ...parseDict(data), lemma: cand !== word.toLowerCase() ? cand : "" };
+  }
+  return null;
+}
+
+async function gtx(text, withDict) {
+  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&hl=en&dt=t" +
+    (withDict ? "&dt=bd" : "") + "&q=" + encodeURIComponent(text);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function translateText(text) {
+  const d = await gtx(text, false);
+  return (Array.isArray(d[0]) ? d[0] : []).map((s) => s && s[0]).filter(Boolean).join("").trim();
+}
+
+async function fetchVi(word) {
+  const d = await gtx(word, true);
+  const main = (Array.isArray(d[0]) ? d[0] : []).map((s) => s && s[0]).filter(Boolean).join("").trim();
+  const byPos = (Array.isArray(d[1]) ? d[1] : [])
+    .map((e) => ({ pos: e[0], terms: (Array.isArray(e[1]) ? e[1] : []).slice(0, 4) }))
+    .filter((x) => x.pos && x.terms.length);
+  return { main, byPos };
+}
+
+const DM_POS = { noun: "n", verb: "v", adjective: "adj", adverb: "adv" };
+
+const MIN_FREQ = 1; // số lần xuất hiện / 1 triệu từ; thấp hơn là từ hiếm, bỏ qua
+
+async function fetchSynonyms(word, mainPos) {
+  const res = await fetch("https://api.datamuse.com/words?md=fp&max=40&ml=" + encodeURIComponent(word));
+  if (!res.ok) return [];
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  const want = DM_POS[mainPos];
+  const self = word.toLowerCase();
+
+  const ok = (x, minFreq) => {
+    const w = (x.word || "").toLowerCase();
+    if (!w || w === self || w.includes(" ") || w.includes(self) || self.includes(w)) return false;
+    const tags = x.tags || [];
+    if (tags.includes("ant")) return false; // từ trái nghĩa
+    const f = parseFloat((tags.find((t) => t.startsWith("f:")) || "f:0").slice(2));
+    if (f < minFreq) return false;
+    return !want || tags.includes(want);
+  };
+  // Từ được đánh dấu là đồng nghĩa chính thức lên trước, giữ thứ tự gần nghĩa
+  const isSyn = (x) => (x.tags || []).includes("syn");
+  data.sort((a, b) => isSyn(b) - isSyn(a));
+  // Ưu tiên từ phổ biến; không đủ 2 từ thì nới điều kiện tần suất
+  let out = data.filter((x) => ok(x, MIN_FREQ));
+  if (out.length < 2) out = out.concat(data.filter((x) => ok(x, 0.1) && !out.includes(x)));
+  return out.map((x) => x.word).slice(0, 2);
+}
+
+const STOPWORDS = new Set(("the a an and or but nor to of in on at for with by from as into onto upon about over under " +
+  "that this these those their its his her our your my them it they he she we you i me him us who whom which what " +
+  "more most some all any no not so such other each every both much many few than then there here very too also just " +
+  "only own same one two three new will shall would should can could may might must be is are was were been being am " +
+  "has have had do does did done get got s t up out off down if when while where how why because though although " +
+  "again further once ever never always often still yet even quite rather").split(" "));
+
+const PREPS = ["to", "for", "with", "into", "from", "on", "in", "at", "by", "about", "of"];
+
+const dmFreq = (tags) => parseFloat(((tags || []).find((t) => t.startsWith("f:")) || "f:0").slice(2));
+
+async function datamuse(query) {
+  const res = await fetch("https://api.datamuse.com/words?" + query);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+function pickMates(list, self, wantTags, n) {
+  const out = [];
+  for (const x of list) {
+    const w = (x.word || "").toLowerCase();
+    if (!/^[a-z][a-z-]*$/.test(w) || STOPWORDS.has(w) || w === self) continue;
+    if (dmFreq(x.tags) < 1) continue;
+    if (wantTags && !wantTags.some((t) => (x.tags || []).includes(t))) continue;
+    // bỏ dạng số nhiều/số ít trùng nhau (plan / plans)
+    if (out.some((o) => o === w + "s" || w === o + "s" || o === w + "es" || w === o + "es")) continue;
+    out.push(w);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+async function fetchCollocations(word, mainPos) {
+  const w = word.toLowerCase().trim();
+  if (!/^[a-z][a-z-]*$/.test(w)) return []; // cụm từ nhiều chữ thì bỏ qua
+  const e = encodeURIComponent(w);
+  let phrases = [];
+  if (mainPos === "verb") {
+    // danh từ hay đứng ngay sau động từ, thêm giới từ hay đi kèm nếu có
+    const after = await datamuse(`lc=${e}&sp=*&md=pf&max=100`);
+    const prep = after.slice(0, 15).map((x) => x.word).find((p) => PREPS.includes(p));
+    const nouns = pickMates(after, w, ["n"], prep ? 2 : 3);
+    phrases = nouns.map((n) => `${w} ${n}`);
+    if (prep && nouns.length) phrases.push(`${w} ${nouns[0]} ${prep}`);
+  } else if (mainPos === "adjective") {
+    const nouns = pickMates(await datamuse(`rel_jja=${e}&md=f&max=40`), w, null, 3);
+    phrases = nouns.map((n) => `${w} ${n}`);
+  } else if (mainPos === "noun") {
+    // từ hay đứng ngay trước danh từ (trade surplus, budget surplus…), thiếu thì lấy tính từ hay đi kèm
+    let mates = pickMates(await datamuse(`rc=${e}&sp=*&md=pf&max=100`), w, ["adj", "n"], 3);
+    if (mates.length < 3) {
+      const more = pickMates(await datamuse(`rel_jjb=${e}&md=f&max=40`), w, null, 3);
+      mates = [...new Set([...mates, ...more])].slice(0, 3);
+    }
+    phrases = mates.map((m) => `${m} ${w}`);
+  } else if (mainPos === "adverb") {
+    const verbs = pickMates(await datamuse(`rc=${e}&sp=*&md=pf&max=100`), w, ["v"], 3);
+    phrases = verbs.map((v) => `${v} ${w}`);
+  }
+  if (!phrases.length) return [];
+
+  // Dịch cả các cụm trong một lần gọi, mỗi cụm một dòng
+  let vis = [];
+  try {
+    vis = (await translateText(phrases.join("\n"))).split("\n").map((s) => s.trim());
+  } catch (err) { /* để trống nghĩa */ }
+  if (vis.length !== phrases.length) vis = [];
+  return phrases.map((en, i) => ({ en, vi: vis[i] || "" }));
+}
+
+
 // ================= Riêng cho app điện thoại =================
 // Link Apps Script + mã lưu trong máy, không nằm trong code công khai trên GitHub
 const store = {
@@ -775,7 +947,7 @@ let justAdded = null;
 
 function render() {
   // Từ trên Sheet chưa có nghĩa: ghi "chưa tìm được nghĩa" thay vì "đang tra" mãi
-  for (const it of Object.values(words)) if (!it.vi && !it.infoV) it.infoV = 1;
+  for (const it of Object.values(words)) if (!it.vi && !it.infoV && !it.pending) it.infoV = 1;
   renderDays(); renderHard(); renderStats(); fitHeader();
 }
 
@@ -867,39 +1039,99 @@ function revealAdded() {
   card.classList.add("flash");
 }
 
+// Tự tra ngay trên điện thoại (song song, ~1 giây): phiên âm, nghĩa, đồng nghĩa, collocation
+async function lookupClient(word) {
+  const [dictR, viR] = await Promise.allSettled([fetchDict(word), fetchVi(word)]);
+  const dict = dictR.status === "fulfilled" ? dictR.value || {} : {};
+  const vi = viR.status === "fulfilled" ? viR.value : null;
+  const mainPos = (vi && vi.byPos && vi.byPos[0] && vi.byPos[0].pos) || (dict.pos || [])[0] || "";
+  const base = dict.lemma || word;
+  const [synR, colR] = await Promise.allSettled([fetchSynonyms(base, mainPos), fetchCollocations(base, mainPos)]);
+  return {
+    lemma: dict.lemma || "", ipa: dict.ipa || "", audio: dict.audio || "", pos: dict.pos || [], vi,
+    synonyms: synR.status === "fulfilled" ? synR.value.slice(0, 2) : [],
+    collocations: colR.status === "fulfilled" ? colR.value : [],
+    examples: dict.examples || []
+  };
+}
+
+// Gửi lên Apps Script; mất mạng thì giữ lại trong hàng chờ, lần mở app sau gửi tiếp
+async function postAdd(word, info) {
+  const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word, info }) });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
+  return data;
+}
+
+async function sendAdd(word, info) {
+  const key = word.toLowerCase();
+  try {
+    const data = await postAdd(word, info);
+    const local = words[data.key];
+    words[data.key] = data.word; // bản trên Sheet, đã có thêm câu mẫu
+    if (local && !data.word.vi && local.vi) Object.assign(words[data.key], { vi: local.vi });
+    store.set("words", words);
+    render();
+    return true;
+  } catch (err) {
+    const q = store.get("pendingAdds", []);
+    if (!q.some((x) => x.word.toLowerCase() === key)) q.push({ word, info });
+    store.set("pendingAdds", q);
+    toast(/Lệnh không hợp lệ/.test(err.message)
+      ? "Apps Script chưa cập nhật bản mới, từ được giữ trong máy."
+      : "Chưa lưu lên được (mất mạng?). Từ được giữ lại, lần sau mở app sẽ gửi tiếp.");
+    return false;
+  }
+}
+
+async function flushPendingAdds() {
+  const q = store.get("pendingAdds", []);
+  if (!q.length || !cfg) return;
+  const left = [];
+  for (const x of q) {
+    try { await postAdd(x.word, x.info); } catch (e) { left.push(x); }
+  }
+  store.set("pendingAdds", left);
+}
+
 $("addForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const word = $("addWord").value.replace(/\s+/g, " ").trim();
   if (!word) return;
   if (!/^[A-Za-z][A-Za-z' -]*$/.test(word)) return toast("Chỉ gõ từ hoặc cụm từ tiếng Anh");
   if (!cfg) return showSetup(true, "Kết nối dữ liệu trước rồi mới thêm từ được.");
-  const btn = $("addBtn");
-  btn.disabled = true;
-  btn.textContent = "Đang tra…";
-  try {
-    const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word }) });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
-    words[data.key] = data.word;
+  const key = word.toLowerCase();
+  const now = Date.now();
+  $("addWord").value = "";
+  qEl.value = "";
+  qEl.hidden = true;
+  $("searchBtn").classList.remove("on");
+  showTab("days");
+
+  const old = words[key];
+  if (old && old.vi) {
+    // Từ đã có đủ thông tin: tăng số lần tra ngay, gửi lên ngầm
+    old.count = (old.count || 1) + 1;
+    old.lastSeen = now;
+    old.history = [...(old.history || []), now].slice(-100);
     store.set("words", words);
-    $("addWord").value = "";
-    $("addWord").blur();
-    qEl.value = "";
-    qEl.hidden = true;
-    $("searchBtn").classList.remove("on");
-    justAdded = data.key;
-    showTab("days");
-    render();
-    revealAdded();
-    toast(data.existed ? `"${data.word.word}" đã có, tính thêm 1 lần tra` : `Đã thêm "${data.word.word}"`);
-  } catch (err) {
-    toast(/Lệnh không hợp lệ/.test(err.message)
-      ? "Apps Script chưa cập nhật bản mới, chưa thêm được từ."
-      : "Chưa thêm được: " + (err.message || "mất mạng?"));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Thêm";
+    justAdded = key; render(); revealAdded();
+    toast(`"${old.word}" đã có, tính thêm 1 lần tra`);
+    sendAdd(old.word, null);
+    return;
   }
+
+  // Hiện thẻ ngay, nghĩa điền vào ngay khi tra xong
+  words[key] = { word, count: 1, firstSeen: now, lastSeen: now, history: [now], pending: true };
+  justAdded = key; render(); revealAdded();
+  const info = await lookupClient(word);
+  words[key] = { ...words[key], ...info, pending: false };
+  delete words[key].examples;
+  if (!info.vi && !info.ipa) words[key].infoV = 1;
+  store.set("words", words);
+  justAdded = key; render(); revealAdded();
+  if (info.vi || info.ipa) toast(`Đã thêm "${word}"`);
+  sendAdd(word, info); // Apps Script lưu và tìm câu mẫu, xong thẻ tự hiện thêm câu mẫu
 });
 
 // ----- Kết nối, tải dữ liệu -----
@@ -929,6 +1161,7 @@ async function load() {
   if (!cfg) return showSetup(true);
   $("refresh").classList.add("spin");
   try {
+    await flushPendingAdds();
     const res = await fetch(`${cfg.api}?format=json&k=${encodeURIComponent(cfg.k)}&t=${Date.now()}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "Lỗi không rõ");

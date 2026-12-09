@@ -1,5 +1,5 @@
 // Lưu sẵn giao diện app để mở được cả khi mất mạng (dữ liệu từ vựng lưu riêng trong máy)
-const CACHE = "lexi-v7";
+const CACHE = "lexi-v8";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "fonts/fraunces-600.woff2", "fonts/fraunces-italic-400.woff2", "fonts/bevietnam-400.woff2",
   "fonts/bevietnam-500.woff2", "fonts/bevietnam-600.woff2"];

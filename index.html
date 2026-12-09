@@ -1063,25 +1063,54 @@ async function lookupClient(word) {
 
 const viCount = (x) => (JSON.stringify(x || "").match(/"vi":"[^"]+/g) || []).length;
 
+// Gộp các mốc thời gian trùng nhau trong vòng 10 giây (do lệch vài giây giữa điện thoại và máy chủ trong cùng 1 lần tra)
+function cleanHistory(list) {
+  const raw = [...new Set((list || []).map(Number).filter(Boolean))].sort((a, b) => a - b);
+  const out = [];
+  for (const ts of raw) {
+    if (!out.length || ts - out[out.length - 1] >= 10000) out.push(ts);
+  }
+  return out.slice(-100);
+}
+
+function normalizeWord(it) {
+  if (!it) return it;
+  const copy = { ...it };
+  if (Array.isArray(copy.history) && copy.history.length >= 2) {
+    const raw = [...new Set(copy.history.map(Number).filter(Boolean))].sort((a, b) => a - b);
+    const clean = cleanHistory(raw);
+    const dropped = raw.length - clean.length;
+    copy.history = clean;
+    if (dropped > 0) copy.count = Math.max(1, (copy.count || raw.length) - dropped);
+    if (clean.length) {
+      copy.firstSeen = clean[0];
+      copy.lastSeen = clean[clean.length - 1];
+    }
+  }
+  return copy;
+}
+
 // Gộp dữ liệu trên điện thoại với dữ liệu từ Sheet: không bao giờ để dữ liệu rỗng từ Sheet đè mất nghĩa đã tra
 function mergePhoneWord(local, remote) {
-  if (!local) return { ...remote };
-  if (!remote) return { ...local };
-  const history = [...new Set([...(local.history || []), ...(remote.history || [])])].sort((a, b) => a - b).slice(-100);
-  const out = { ...remote };
+  if (!local) return normalizeWord(remote);
+  if (!remote) return normalizeWord(local);
+  const l = normalizeWord(local);
+  const r = normalizeWord(remote);
+  const history = cleanHistory([...(l.history || []), ...(r.history || [])]);
+  const out = { ...r };
   for (const f of ["ipa", "audio", "lemma", "pos", "synonyms", "collocations", "example"]) {
     const empty = (v) => !v || (Array.isArray(v) && !v.length);
-    if (empty(out[f]) && !empty(local[f])) out[f] = local[f];
+    if (empty(out[f]) && !empty(l[f])) out[f] = l[f];
   }
-  if (!hasVi(out.vi) && hasVi(local.vi)) out.vi = local.vi;
-  else if (hasVi(local.vi) && (local.vi.byPos || []).length && !(out.vi && (out.vi.byPos || []).length)) out.vi = local.vi;
-  if (viCount(local.collocations) > viCount(out.collocations)) out.collocations = local.collocations;
-  if (viCount(local.example) > viCount(out.example)) out.example = local.example;
-  out.count = Math.max(local.count || 1, remote.count || 1, history.length);
-  out.firstSeen = Math.min(local.firstSeen || Infinity, remote.firstSeen || Infinity);
-  out.lastSeen = Math.max(local.lastSeen || 0, remote.lastSeen || 0);
+  if (!hasVi(out.vi) && hasVi(l.vi)) out.vi = l.vi;
+  else if (hasVi(l.vi) && (l.vi.byPos || []).length && !(out.vi && (out.vi.byPos || []).length)) out.vi = l.vi;
+  if (viCount(l.collocations) > viCount(out.collocations)) out.collocations = l.collocations;
+  if (viCount(l.example) > viCount(out.example)) out.example = l.example;
+  out.count = Math.max(l.count || 1, r.count || 1, history.length);
+  out.firstSeen = history[0] || Math.min(l.firstSeen || Infinity, r.firstSeen || Infinity);
+  out.lastSeen = history[history.length - 1] || Math.max(l.lastSeen || 0, r.lastSeen || 0);
   out.history = history;
-  if (local.pending) out.pending = true;
+  if (l.pending) out.pending = true;
   return out;
 }
 
@@ -1098,21 +1127,29 @@ async function postUpsertPhone(list) {
 }
 
 // Gửi lên Apps Script; mất mạng thì giữ lại trong hàng chờ, lần mở app sau gửi tiếp
-async function postAdd(word, info) {
-  const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word, info }) });
+async function postAdd(word, info, at) {
+  const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word, info, at }) });
   const data = await res.json();
   if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
   return data;
 }
 
-async function sendAdd(word, info) {
+async function sendAdd(word, info, at) {
   const key = word.toLowerCase();
   addingKeys.add(key);
   try {
-    const data = await postAdd(word, info);
-    const local = words[data.key] || words[key];
+    const data = await postAdd(word, info, at);
+    const curLocal = words[data.key] || words[key];
+    // Bản remote từ postAdd đã tính lượt tra này rồi, bỏ mốc tạm `at` ở local trước khi gộp để không bị tính đúp thành 2 lần
+    const baseLocal = curLocal && at
+      ? {
+          ...curLocal,
+          count: Math.max((curLocal.count || 1) - 1, 0),
+          history: (curLocal.history || []).filter((t) => t !== at)
+        }
+      : curLocal;
     const remote = data.word || {};
-    const w = mergePhoneWord(local, remote);
+    const w = mergePhoneWord(baseLocal, remote);
     delete w.pending;
     // Nếu câu mẫu máy chủ lấy từ Tatoeba chưa dịch được sang tiếng Việt thì điện thoại tự dịch bù
     if (w.example && w.example.en && !w.example.vi) {
@@ -1124,8 +1161,9 @@ async function sendAdd(word, info) {
     words[data.key] = w;
     store.set("words", words);
     render();
-    // Nếu bản trên Sheet bị thiếu tiếng Việt (do Apps Script bị chặn Google Dịch hoặc bản cũ), đẩy ngược bản đầy đủ lên Sheet
+    // Nếu bản trên Sheet bị thiếu tiếng Việt hoặc bị đếm đúp, đẩy ngược bản chuẩn lên Sheet
     if ((!hasVi(remote.vi) && hasVi(w.vi)) ||
+        (remote.count || 1) !== (w.count || 1) ||
         viCount(w.collocations) > viCount(remote.collocations) ||
         viCount(w.example) > viCount(remote.example)) {
       postUpsertPhone([{ key: data.key, ...w }]).catch(() => {});
@@ -1133,7 +1171,7 @@ async function sendAdd(word, info) {
     return true;
   } catch (err) {
     const q = store.get("pendingAdds", []);
-    if (!q.some((x) => x.word.toLowerCase() === key)) q.push({ word, info });
+    if (!q.some((x) => x.word.toLowerCase() === key)) q.push({ word, info, at });
     store.set("pendingAdds", q);
     toast(/Lệnh không hợp lệ/.test(err.message)
       ? "Apps Script chưa cập nhật bản mới, từ được giữ trong máy."
@@ -1149,7 +1187,7 @@ async function flushPendingAdds() {
   if (!q.length || !cfg) return;
   const left = [];
   for (const x of q) {
-    try { await postAdd(x.word, x.info); } catch (e) { left.push(x); }
+    try { await postAdd(x.word, x.info, x.at); } catch (e) { left.push(x); }
   }
   store.set("pendingAdds", left);
 }
@@ -1177,7 +1215,7 @@ $("addForm").addEventListener("submit", async (e) => {
     store.set("words", words);
     justAdded = key; render(); revealAdded();
     toast(`"${old.word}" đã có, tính thêm 1 lần tra`);
-    sendAdd(old.word, old);
+    sendAdd(old.word, old, now);
     return;
   }
 
@@ -1201,7 +1239,7 @@ $("addForm").addEventListener("submit", async (e) => {
   store.set("words", words);
   justAdded = key; render(); revealAdded();
   if (hasVi(info.vi) || info.ipa) toast(`Đã thêm "${word}"`);
-  sendAdd(word, info); // Apps Script lưu và tìm câu mẫu, xong thẻ tự hiện thêm câu mẫu
+  sendAdd(word, info, now); // Apps Script lưu và tìm câu mẫu, xong thẻ tự hiện thêm câu mẫu
 });
 
 // ----- Kết nối, tải dữ liệu -----
@@ -1313,6 +1351,7 @@ async function load() {
       next[k] = merged;
       if (!addingKeys.has(k) &&
           ((!hasVi(rw.vi) && hasVi(merged.vi)) ||
+           (rw.count || 1) !== (merged.count || 1) ||
            viCount(merged.collocations) > viCount(rw.collocations) ||
            viCount(merged.example) > viCount(rw.example))) {
         pushBack.push({ key: k, ...merged });

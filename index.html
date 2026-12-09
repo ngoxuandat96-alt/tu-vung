@@ -4,194 +4,348 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
-<meta name="theme-color" content="#1a73e8">
-<title>Từ vựng</title>
+<meta name="theme-color" content="#FBF7EE">
+<title>Lexi</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+  @font-face { font-family: "Fraunces"; src: url(fonts/fraunces-600.woff2) format("woff2"); font-weight: 600; font-style: normal; }
+  @font-face { font-family: "Fraunces"; src: url(fonts/fraunces-italic-400.woff2) format("woff2"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Be Vietnam Pro"; src: url(fonts/bevietnam-400.woff2) format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Be Vietnam Pro"; src: url(fonts/bevietnam-500.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Be Vietnam Pro"; src: url(fonts/bevietnam-600.woff2) format("woff2"); font-weight: 600; }
+
   :root {
-    --bg: #ffffff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #e6e6e6;
-    --card: #f5f6f8; --accent: #1a73e8; --hl: #fff2a8; --danger: #c5221f;
-    --new: #1a73e8; --again: #f29900; --grid: #e3e3e3; --hover: rgba(0,0,0,.05);
-    --s1: #d93025; --s2: #e8710a; --s3: #f9ab00; --s4: #c2185b; --s5: #7b1fa2; --s6: #1a73e8; --s7: #9aa0a6;
-    --ok: #188038; --mid: #1a73e8; --bad: #f29900;
-    --pn: #1a73e8; --pv: #188038; --padj: #e8710a; --padv: #7b1fa2; --pother: #9aa0a6;
+    --paper: #FBF7EE; --card: #FFFFFF; --line: #E7DFCC; --line2: #EFE8D8;
+    --ink: #2B2A26; --ink-strong: #1F3328; --muted: #8C846F; --muted2: #6E6656;
+    --moss: #2F4A3A; --moss-2: #3E7D4F; --on-moss: #FBF7EE;
+    --copper: #C98A2B; --hl: #F6E7B8; --danger: #A33A2B; --hover: rgba(47,74,58,.07);
+    --badge-bg: #F6E0C2; --badge-fg: #8A4B12;
+    --pn: #2E6CA8; --pv: #3E7D4F; --padj: #B0611D; --padv: #7A5AA6; --pother: #9A917E;
+    --new: #5BAE72; --again: #F0A045; --grid: #EFE8D8;
+    --s1: #E8774F; --s2: #F0A045; --s3: #F2C14E; --s4: #5BAE72; --s5: #3FB3A6; --s6: #4A90D9; --s7: #D9CFB8;
+    --ok: #5BAE72; --mid: #4A90D9; --bad: #F0A045;
+    --cn: #4A90D9; --cv: #5BAE72; --cadj: #F0A045; --cadv: #9B7BD4; --cother: #CFC5AE;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1b1b1e; --fg: #ececec; --muted: #a0a0a6; --line: #34343a;
-      --card: #26262b; --accent: #8ab4f8; --hl: #5c5220; --danger: #f28b82;
-      --new: #8ab4f8; --again: #fdd663; --grid: #3a3a40; --hover: rgba(255,255,255,.07);
-      --s1: #f28b82; --s2: #fcad70; --s3: #fdd663; --s4: #ff8bcb; --s5: #d7aefb; --s6: #8ab4f8; --s7: #80868b;
-      --ok: #81c995; --mid: #8ab4f8; --bad: #fdd663;
-      --pn: #8ab4f8; --pv: #81c995; --padj: #fcad70; --padv: #d7aefb; --pother: #80868b;
+      --paper: #1D1C19; --card: #262521; --line: #38352E; --line2: #2E2C27;
+      --ink: #ECE6D8; --ink-strong: #F3EDDF; --muted: #A39B88; --muted2: #B8B09C;
+      --moss: #8FB89A; --moss-2: #8FC79E; --on-moss: #17221B;
+      --copper: #E0A855; --hl: #5A4A1F; --danger: #F08A78; --hover: rgba(255,255,255,.06);
+      --badge-bg: #4A3418; --badge-fg: #F3C27E;
+      --pn: #8DB6E8; --pv: #8FC79E; --padj: #E8A06A; --padv: #C2A6EA; --pother: #A39B88;
+      --new: #6CC285; --again: #F5B260; --grid: #34312B;
+      --s1: #F28A66; --s2: #F5B260; --s3: #F5D06A; --s4: #6CC285; --s5: #4FC7B8; --s6: #6AA8EC; --s7: #57534A;
+      --ok: #6CC285; --mid: #6AA8EC; --bad: #F5B260;
+      --cn: #6AA8EC; --cv: #6CC285; --cadj: #F5B260; --cadv: #B497E8; --cother: #6B665B;
     }
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); }
-  body { font: 15px/1.5 Roboto, "Segoe UI", system-ui, sans-serif; }
+  body {
+    margin: 0; width: 440px; max-height: 590px;
+    font: 13px/1.45 var(--sans); background: var(--paper); color: var(--ink);
+    display: flex; flex-direction: column;
+  }
   button { font: inherit; color: inherit; }
-  header {
-    position: sticky; top: 0; z-index: 3; background: var(--bg);
-    padding: 12px 16px 0; border-bottom: 1px solid var(--line);
+  .serif { font-family: var(--serif); font-weight: 600; }
+
+  /* ----- Đầu trang ----- */
+  header { padding: 14px 14px 0; border-bottom: 1px solid var(--line); position: relative; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .brand .name { font-family: var(--serif); font-weight: 600; font-size: 21px; letter-spacing: -.3px; color: var(--ink-strong); line-height: 1.05; }
+  .brand .sub { font-size: 10.5px; color: var(--muted); }
+  #syncBtn {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; border-radius: 14px; padding: 2px 10px; font-size: 11px; color: var(--muted2);
   }
-  .title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  h1 { margin: 0; font-size: 20px; }
-  #updated { font-size: 12px; color: var(--muted); margin-left: auto; }
-  #refresh {
-    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
-    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  #syncBtn:hover, #syncBtn.on { border-color: var(--moss); color: var(--moss); }
+  #syncDot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  #syncDot.ok { background: var(--moss-2); }
+  #syncDot.bad { background: var(--danger); }
+
+  #syncPanel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; margin-top: 10px; }
+  .sp-title { font-family: var(--serif); font-weight: 600; font-size: 13.5px; margin-bottom: 6px; color: var(--ink-strong); }
+  #syncUrl { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; }
+  .sp-row { display: flex; gap: 6px; margin-top: 7px; }
+  .sp-row button { flex: 1; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 12px; cursor: pointer; }
+  .sp-row button.primary { background: var(--moss); border-color: var(--moss); color: var(--on-moss); font-weight: 600; }
+  .sp-row button:not(.primary):hover { border-color: var(--danger); color: var(--danger); }
+  #syncStatus { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  #syncStatus.bad { color: var(--danger); }
+
+  #addForm { display: flex; gap: 6px; margin-top: 11px; }
+  #addWord {
+    flex: 1; padding: 8px 11px; border: 1.5px solid var(--moss); border-radius: 10px;
+    background: var(--card); color: var(--ink); font: inherit; font-size: 13.5px; outline: none;
   }
-  #refresh svg { width: 18px; height: 18px; fill: var(--accent); }
-  #refresh.spin svg { animation: spin 0.9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  input[type=search] {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--card); color: var(--fg); font: inherit; font-size: 15px;
+  #addWord::placeholder { color: var(--muted); }
+  #addWord:focus { box-shadow: 0 0 0 3px var(--hover); }
+  #addBtn { padding: 0 15px; border: none; border-radius: 10px; background: var(--moss); color: var(--on-moss); font-weight: 600; cursor: pointer; }
+  #addBtn:hover { filter: brightness(1.08); }
+  #q {
+    width: 100%; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--ink); font: inherit; outline: none;
   }
-  .tabs { display: flex; margin-top: 8px; }
-  .tabs button {
-    flex: 1; border: none; background: none; color: var(--muted); font-size: 15px;
-    padding: 10px 4px 11px; border-bottom: 3px solid transparent;
+
+  .tabs { display: flex; align-items: flex-end; gap: 18px; margin-top: 12px; }
+  .tabs button[data-tab] {
+    border: none; background: none; padding: 0 0 8px; border-bottom: 2px solid transparent;
+    color: var(--muted); cursor: pointer; font-size: 13px;
   }
-  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  main { padding: 0 12px 40px; }
-  section[hidden] { display: none; }
-  .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .tabs button[data-tab]:hover { color: var(--ink); }
+  .tabs button[data-tab].on { color: var(--moss); border-bottom-color: var(--moss); font-weight: 600; }
+  .icon-btn {
+    border: none; background: none; cursor: pointer; color: var(--muted); padding: 0 2px 8px;
+    display: inline-flex; align-items: center;
+  }
+  .icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn:hover, .icon-btn.on { color: var(--moss); }
+  #searchBtn { margin-left: auto; }
+
+  /* Menu ⋯ */
+  #menu {
+    position: absolute; right: 12px; top: calc(100% - 6px); width: 228px; z-index: 6;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 5px;
+    box-shadow: 0 10px 28px rgba(40,30,10,.14);
+  }
+  #menu button {
+    width: 100%; display: flex; align-items: center; gap: 9px; text-align: left;
+    border: none; background: none; padding: 7px 9px; border-radius: 7px; cursor: pointer; font-size: 12.5px;
+  }
+  #menu button:hover { background: var(--hover); }
+  #menu svg { width: 15px; height: 15px; fill: none; stroke: var(--moss); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #menu .danger, #menu .danger svg { color: var(--danger); stroke: var(--danger); }
+  #menu hr { border: none; border-top: 1px solid var(--line2); margin: 4px 2px; }
+
+  main { overflow-y: auto; padding: 0 14px 14px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .empty .serif { display: block; font-size: 16px; color: var(--ink-strong); margin-bottom: 4px; }
   .muted { color: var(--muted); }
-  .err { margin: 16px 4px; padding: 12px; border-radius: 10px; background: #fce8e6; color: #a50e0e; font-size: 14px; }
 
-  .day { display: flex; align-items: baseline; gap: 8px; padding: 16px 4px 8px; font-weight: 600; font-size: 15px; }
-  .day .n { font-weight: normal; font-size: 13px; color: var(--muted); }
-  .none-today { font-size: 14px; color: var(--muted); padding: 0 4px 6px; }
+  /* ----- Nhóm theo ngày ----- */
+  .day {
+    position: sticky; top: 0; z-index: 2; background: var(--paper);
+    display: flex; align-items: baseline; gap: 8px; padding: 12px 0 8px;
+  }
+  .day .serif { font-size: 14.5px; color: var(--ink-strong); }
+  .day .n { font-size: 11px; color: var(--muted); margin-right: auto; }
+  .mini { border: none; background: none; padding: 0; font-size: 11px; color: var(--moss); cursor: pointer; }
+  .mini:hover { text-decoration: underline; }
+  .dot { color: var(--muted); font-size: 11px; }
+  .none-today { font-size: 12px; color: var(--muted); padding: 0 0 4px; }
 
-  .item { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-  .top { display: flex; align-items: center; gap: 8px; }
-  .word { font-weight: 600; font-size: 18px; color: var(--accent); }
-  .again { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--again); color: #1f1f1f; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; }
-  .lemma { font-size: 13px; color: var(--muted); }
-  .play {
-    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
-    display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; vertical-align: middle;
+  /* ----- Thẻ từ ----- */
+  .item {
+    background: var(--card); border: 1px solid var(--line2); border-left: 4px solid var(--pother);
+    border-radius: 0 10px 10px 0; padding: 10px 12px; margin-bottom: 8px;
   }
-  .play svg { width: 17px; height: 17px; fill: var(--accent); }
-  .play.sm { width: 26px; height: 26px; border: none; background: none; }
-  .vi { margin-top: 6px; }
-  .vrow { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
-  .pos {
-    flex: none; min-width: 36px; text-align: center; font-size: 12px; font-weight: 600; padding: 0 7px;
-    border-radius: 5px; line-height: 20px; background: var(--grid); color: var(--muted);
+  .item.p-noun { border-left-color: var(--pn); }
+  .item.p-verb { border-left-color: var(--pv); }
+  .item.p-adjective { border-left-color: var(--padj); }
+  .item.p-adverb { border-left-color: var(--padv); }
+  .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .word { font-family: var(--serif); font-weight: 600; font-size: 20px; color: var(--ink-strong); cursor: pointer; line-height: 1.2; }
+  .word:hover { color: var(--moss); }
+  .ipa { font-size: 12px; color: var(--muted); }
+  .again { font-size: 10.5px; padding: 0 7px; border-radius: 8px; background: var(--badge-bg); color: var(--badge-fg); }
+  .acts { margin-left: auto; display: flex; align-items: center; gap: 2px; align-self: center; }
+  .play, .del {
+    border: none; background: none; cursor: pointer; padding: 2px; display: inline-flex; align-items: center; color: var(--moss);
   }
-  .pos-n { background: #e6f0fe; color: #1a5bc4; }
-  .pos-v { background: #e7f6ea; color: #1e7b34; }
-  .pos-adj { background: #fdeee0; color: #b25b0c; }
-  .pos-adv { background: #f3e8fd; color: #7a3fb5; }
-  @media (prefers-color-scheme: dark) {
-    .pos-n { background: #1f3350; color: #9cc2ff; }
-    .pos-v { background: #1d3b26; color: #8fd6a1; }
-    .pos-adj { background: #43301d; color: #f6b97c; }
-    .pos-adv { background: #36284a; color: #cfa8f5; }
-    .err { background: #5c1d19; color: #f6aea9; }
+  .play svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .play.sm svg { width: 13px; height: 13px; }
+  .play.sm { vertical-align: -1px; }
+  .del { color: var(--muted); font-size: 16px; line-height: 1; padding: 0 3px; }
+  .del:hover { color: var(--danger); }
+  .lemma { font-size: 11px; color: var(--muted); }
+  .vi { margin-top: 3px; }
+  .vrow { margin-top: 1px; }
+  .plabel { display: inline-block; min-width: 38px; margin-right: 4px; font-size: 14.5px; font-weight: 600; font-style: italic; cursor: help; }
+  .pl-noun { color: var(--pn); } .pl-verb { color: var(--pv); } .pl-adjective { color: var(--padj); }
+  .pl-adverb { color: var(--padv); } .pl-other { color: var(--pother); }
+  .syn { margin-top: 4px; font-size: 12px; color: var(--muted2); }
+  .cols { display: flex; flex-wrap: wrap; gap: 4px 5px; margin-top: 6px; }
+  .col {
+    font-size: 12px; background: var(--paper); border: 1px solid var(--line2); border-radius: 6px;
+    padding: 1px 7px; line-height: 1.5;
   }
-  .syn { margin-top: 5px; font-size: 14px; color: var(--muted); }
-  .syn b { color: var(--fg); font-weight: 600; }
-  .ex { margin-top: 9px; padding-left: 11px; border-left: 3px solid var(--grid); }
+  .col b { font-weight: 600; color: var(--moss); }
+  .col i { font-style: normal; color: var(--muted); }
+  .ex { margin-top: 7px; }
   .ex p { margin: 0; }
-  .ex .tr { font-size: 14px; color: var(--muted); margin-top: 2px; }
-  mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .ex .en { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 13.5px; color: var(--ink); }
+  .ex .tr { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  mark { background: var(--hl); color: inherit; padding: 0 2px; font-style: normal; border-radius: 2px; }
+  .item.flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { 0%, 30% { box-shadow: 0 0 0 2px var(--copper); } 100% { box-shadow: 0 0 0 2px transparent; } }
 
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; }
+  /* ----- Thống kê, biểu đồ ----- */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0 8px; }
   .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat { background: var(--card); border-radius: 12px; padding: 10px 12px; }
-  .stat b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .stat span { font-size: 13px; color: var(--muted); }
-  .box { background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-  .box-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .pies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line2); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.15; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: var(--muted); }
+  .box { background: var(--card); border: 1px solid var(--line2); border-radius: 10px; padding: 10px 11px; margin-bottom: 8px; }
+  .box-title { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .pies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .pies .box { margin-bottom: 0; }
-  .donut { position: relative; margin: 0 auto 6px; }
+  .donut { position: relative; margin: 0 auto 4px; }
   .donut svg { display: block; width: 100%; height: 100%; }
   .donut .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
-  .donut .ctr b { font-size: 18px; line-height: 1.15; max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .donut .ctr span { font-size: 12px; color: var(--muted); }
-  circle.sl { transition: stroke-width .12s; }
-  circle.sl.sel { stroke-width: 8.5; }
-  .lg { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 5px 6px; border-radius: 6px; }
-  .lg.sel { background: var(--hover); }
-  .lg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .donut .ctr b { font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.1; color: var(--ink-strong); max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .donut .ctr span { font-size: 10.5px; color: var(--muted); }
+  circle.sl { cursor: pointer; transition: stroke-width .12s; }
+  circle.sl:hover, circle.sl.sel { stroke-width: 8.5; }
+  .lg { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 5px; border-radius: 6px; cursor: pointer; }
+  .lg:hover, .lg.sel { background: var(--hover); }
+  .lg i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
   .lg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lg b { margin-left: auto; font-weight: 600; }
-  .hard-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-  .legend { display: flex; gap: 12px; }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+  .hard-wrap { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .legend { display: flex; gap: 10px; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
   .bars svg { display: block; width: 100%; height: auto; }
-  .bars svg text { fill: var(--muted); font: 10px Roboto, system-ui, sans-serif; }
-  .bars .col.sel rect.hit { fill: var(--hover); }
-  .pick-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 8px; font-weight: 600; font-size: 15px; }
-  .pick-head span { font-weight: normal; font-size: 13px; color: var(--muted); }
-  .row { display: flex; align-items: baseline; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--line); }
-  .row:first-child { border-top: none; }
-  .row .word { font-size: 16px; }
-  .row .m { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #gear {
-    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
-    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  .bars svg text { fill: var(--muted); font: 9px var(--sans); }
+  .bars .col { cursor: pointer; }
+  .bars .col:hover rect.hit, .bars .col.sel rect.hit { fill: var(--hover); }
+  .pick-head { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 6px; }
+  .pick-head b { font-family: var(--serif); font-weight: 600; font-size: 14px; color: var(--ink-strong); }
+  .pick-head span { font-size: 11px; color: var(--muted); }
+  .row { display: flex; align-items: baseline; gap: 8px; padding: 6px 2px; border-top: 1px solid var(--line2); }
+  .row:first-of-type { border-top: none; }
+  .row .word { font-size: 15px; }
+  .row .m { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { font-size: 12px; text-align: center; padding: 4px; color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+    background: var(--moss); color: var(--on-moss); padding: 7px 13px; border-radius: 8px;
+    font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; white-space: nowrap;
   }
-  #gear svg { width: 18px; height: 18px; fill: var(--muted); }
-  #setup { padding: 16px; }
-  #setup[hidden] { display: none; }
-  #setup h2 { margin: 4px 0 8px; font-size: 18px; }
+  .toast.show { opacity: 1; }
+
+  /* ===== Điều chỉnh cho điện thoại ===== */
+  html { background: var(--paper); }
+  body { width: auto; max-height: none; display: block; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 14px 16px 0; }
+  .brand svg { width: 36px; height: 36px; }
+  .brand .name { font-size: 25px; }
+  .brand .sub { font-size: 12px; }
+  .hbtns { margin-left: auto; display: flex; gap: 8px; }
+  .hbtns .icon-btn { padding: 0; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; justify-content: center; }
+  .hbtns .icon-btn svg { width: 18px; height: 18px; }
+  #refresh.spin svg { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #addForm { margin-top: 12px; }
+  #addWord { font-size: 16px; padding: 11px 13px; }
+  #addBtn { font-size: 15px; padding: 0 18px; }
+  #addBtn[disabled] { opacity: .7; }
+  #q { font-size: 16px; padding: 10px 12px; }
+  .tabs { gap: 22px; margin-top: 14px; }
+  .tabs button[data-tab] { font-size: 15.5px; padding-bottom: 10px; }
+  .tabs .icon-btn { padding-bottom: 10px; }
+  .tabs .icon-btn svg { width: 20px; height: 20px; }
+  main { overflow: visible; padding: 0 14px 48px; }
+  .day { top: var(--hdr, 0px); padding: 14px 0 9px; }
+  .day .serif { font-size: 17px; }
+  .day .n { font-size: 12.5px; }
+  .del, .mini, .dot { display: none !important; }
+  .item { padding: 12px 14px; margin-bottom: 10px; }
+  .word { font-size: 23px; }
+  .ipa { font-size: 13.5px; }
+  .again { font-size: 12px; }
+  .vrow { font-size: 15px; margin-top: 2px; }
+  .plabel { font-size: 16px; min-width: 42px; }
+  .syn { font-size: 13.5px; }
+  .cols { gap: 6px; }
+  .col { font-size: 13.5px; padding: 3px 9px; }
+  .ex .en { font-size: 15.5px; }
+  .ex .tr { font-size: 13.5px; }
+  .acts .play { padding: 4px; }
+  .play svg { width: 21px; height: 21px; }
+  .play.sm svg { width: 17px; height: 17px; }
+  .stat b { font-size: 27px; }
+  .stat span { font-size: 12.5px; }
+  .box-title { font-size: 12.5px; }
+  .lg { font-size: 14.5px; padding: 6px 6px; }
+  .hard-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .hard-wrap > div:last-child { width: 100%; }
+  .hard-wrap .donut { width: 190px !important; height: 190px !important; }
+  .pies .donut { width: 128px !important; height: 128px !important; }
+  .donut .ctr b { font-size: 21px; }
+  .bars svg text { font-size: 10px; }
+  .pick-head b { font-size: 16px; }
+  .row .word { font-size: 18px; }
+  .row .m { font-size: 14px; }
+  .empty { padding: 40px 16px; font-size: 14.5px; }
+  .toast { bottom: 22px; font-size: 14px; padding: 10px 16px; max-width: 92vw; white-space: normal; text-align: center; }
+  #setup { padding: 10px 0 6px; }
+  #setup h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0 0 6px; color: var(--ink-strong); }
   #setup p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-  #setupUrl { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; }
-  #setupErr { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 4px; }
+  #setupUrl { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
+  #setupErr { color: var(--danger); font-size: 13px; margin-top: 8px; }
   .setup-row { display: flex; gap: 8px; margin-top: 10px; }
-  .setup-row button { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
-  .setup-row .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
-  .offline { margin: 10px 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--card); color: var(--muted); font-size: 13px; }
-  .hint { font-size: 13px; text-align: center; padding: 6px; color: var(--muted); }
+  .setup-row button { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-size: 15px; }
+  .setup-row .primary { background: var(--moss); border-color: var(--moss); color: var(--on-moss); font-weight: 600; }
+  .offline { margin: 12px 0 0; padding: 9px 11px; border-radius: 10px; background: var(--card); border: 1px solid var(--line2); color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
   <header>
-    <div class="title">
-      <h1>Từ vựng</h1>
-      <span id="updated"></span>
-      <button id="gear" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
-      <button id="refresh" aria-label="Tải lại"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+    <div class="brand">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <rect width="96" height="96" rx="24" fill="#2F4A3A"/>
+        <rect x="22" y="16" width="52" height="64" rx="6" fill="#FBF7EE"/>
+        <rect x="44" y="28" width="22" height="3" rx="1.5" fill="#D9CFB8"/><rect x="44" y="36" width="17" height="3" rx="1.5" fill="#D9CFB8"/>
+        <rect x="44" y="44" width="20" height="3" rx="1.5" fill="#D9CFB8"/><rect x="44" y="52" width="14" height="3" rx="1.5" fill="#D9CFB8"/>
+        <path d="M28 16 H38 V64 H64 L57 69.5 L64 75 H28 Z" fill="#C98A2B"/>
+      </svg>
+      <div><div class="name">Lexi</div><div class="sub" id="updated">sổ từ vựng</div></div>
+      <span class="hbtns">
+        <button class="icon-btn" id="refresh" aria-label="Tải lại"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <button class="icon-btn" id="gear" aria-label="Kết nối dữ liệu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </span>
     </div>
-    <input type="search" id="q" placeholder="Tìm theo từ hoặc nghĩa…">
+
+    <section id="setup" hidden>
+      <h2>Kết nối dữ liệu</h2>
+      <p>Dán link Apps Script của bạn (đoạn kết thúc bằng <b>/exec?k=…</b>). Link chỉ lưu trong máy này, không đưa lên GitHub.</p>
+      <input type="url" id="setupUrl" placeholder="https://script.google.com/macros/s/…/exec?k=…">
+      <div id="setupErr"></div>
+      <div class="setup-row"><button id="setupSave" class="primary">Lưu và tải dữ liệu</button><button id="setupCancel">Huỷ</button></div>
+    </section>
+
+    <form id="addForm" autocomplete="off">
+      <input type="text" id="addWord" placeholder="+  Thêm từ mới…" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="true" enterkeyhint="done">
+      <button type="submit" id="addBtn">Thêm</button>
+    </form>
+    <input type="search" id="q" placeholder="Tìm theo từ hoặc nghĩa…" hidden>
+
     <nav class="tabs">
-      <button data-tab="days" class="on">Từ vựng</button>
+      <button data-tab="days">Từ vựng</button>
       <button data-tab="hard">Hay quên</button>
       <button data-tab="stats">Thống kê</button>
+      <button class="icon-btn" id="searchBtn" aria-label="Tìm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     </nav>
   </header>
-  <section id="setup" hidden>
-    <h2>Kết nối dữ liệu</h2>
-    <p>Dán link Apps Script của bạn (đoạn kết thúc bằng <b>/exec?k=…</b>). Link chỉ lưu trong máy này, không đưa lên GitHub.</p>
-    <input type="url" id="setupUrl" placeholder="https://script.google.com/macros/s/…/exec?k=…">
-    <div id="setupErr"></div>
-    <div class="setup-row"><button id="setupSave" class="primary">Lưu và tải dữ liệu</button><button id="setupCancel">Huỷ</button></div>
-  </section>
   <main>
     <section id="tab-days"><div class="empty">Đang tải…</div></section>
     <section id="tab-hard" hidden></section>
     <section id="tab-stats" hidden></section>
   </main>
-
+  <div class="toast" id="toast"></div>
 <script>
-// Link Apps Script + mã lưu trong máy (localStorage), không nằm trong code công khai
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-};
-let cfg = store.get("cfg", null);         // { api, k }
-let words = store.get("words", {});       // bản lưu gần nhất, xem được cả khi mất mạng
+// ================= Dữ liệu & tiện ích =================
+let words = {};
 let tab = "days";
-const sel = { hard: null, stats: null };
+const sel = { hard: null, stats: null }; // phần biểu đồ đang chọn ở từng tab
+
 const $ = (id) => document.getElementById(id);
 const qEl = $("q");
 const DAY = 864e5;
@@ -200,10 +354,12 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+
 function dayKey(ts) {
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
 function dayLabel(key) {
   if (key === dayKey(Date.now())) return "Hôm nay";
   if (key === dayKey(Date.now() - DAY)) return "Hôm qua";
@@ -211,15 +367,31 @@ function dayLabel(key) {
   const wd = new Date(y, m - 1, d).toLocaleDateString("vi-VN", { weekday: "long" });
   return `${wd.charAt(0).toUpperCase() + wd.slice(1)}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
 }
-function shortDay(key) { const [, m, d] = key.split("-").map(Number); return `${d}/${m}`; }
+
+function shortDay(key) {
+  const [, m, d] = key.split("-").map(Number);
+  return `${d}/${m}`;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+// Từ lưu ở bản cũ chưa có lịch sử từng lần tra thì dựng tạm
 function historyOf(it) {
   if (Array.isArray(it.history) && it.history.length) return it.history;
   const h = [it.firstSeen];
   for (let i = 1; i < it.count; i++) h.push(it.lastSeen || it.firstSeen);
   return h;
 }
+
 const byNewest = (a, b) => b[1].firstSeen - a[1].firstSeen;
 
+// ================= Từ loại, nghĩa, phát âm =================
 const POS = {
   noun: ["n", "danh từ"], verb: ["v", "động từ"], adjective: ["adj", "tính từ"],
   adverb: ["adv", "trạng từ"], preposition: ["prep", "giới từ"], conjunction: ["conj", "liên từ"],
@@ -227,85 +399,148 @@ const POS = {
   article: ["art", "mạo từ"], numeral: ["num", "số từ"]
 };
 const posShort = (p) => (POS[p] || [p])[0];
-const posChip = (p) => `<span class="pos pos-${esc(posShort(p))}">${esc(posShort(p))}</span>`;
+const POS_UPPER = { noun: "DANH TỪ", verb: "ĐỘNG TỪ", adjective: "TÍNH TỪ", adverb: "TRẠNG TỪ",
+  preposition: "GIỚI TỪ", conjunction: "LIÊN TỪ", pronoun: "ĐẠI TỪ", interjection: "THÁN TỪ",
+  determiner: "HẠN ĐỊNH TỪ", article: "MẠO TỪ", numeral: "SỐ TỪ" };
+const posCls = (p) => (["noun", "verb", "adjective", "adverb"].includes(p) ? p : "other");
+// Nhãn từ loại: chữ in hoa có màu (thẻ đầy đủ) hoặc viết tắt (dòng gọn)
+const posLabel = (p, short) =>
+  `<span class="plabel pl-${posCls(p)}" title="${esc((POS[p] || [p, p])[1])}">${esc(short ? posShort(p) : (POS_UPPER[p] || String(p).toUpperCase()))}</span>`;
+
+// Từ loại chính: dòng đầu của Google Dịch, không có thì lấy từ điển
 function mainPos(it) {
   const vi = it.vi || {};
   return (vi.byPos && vi.byPos[0] && vi.byPos[0].pos) || (it.pos || [])[0] || "";
 }
-const SPEAKER = `<svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
+
+function shortMeaning(it) {
+  const vi = it.vi || {};
+  if (vi.byPos && vi.byPos.length) {
+    return vi.byPos.slice(0, 2).map((x) => `(${posShort(x.pos)}) ${x.terms.slice(0, 2).join(", ")}`).join("; ");
+  }
+  return vi.main || "";
+}
+
+const SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const playBtn = (text, audio, small) =>
-  `<button class="play${small ? " sm" : ""}" data-text="${esc(text)}" data-audio="${esc(audio || "")}" aria-label="Nghe">${SPEAKER}</button>`;
+  `<button class="play${small ? " sm" : ""}" data-text="${esc(text)}" data-audio="${esc(audio || "")}" title="Nghe">${SPEAKER}</button>`;
+
 function highlight(sentence, word) {
   const safe = esc(sentence);
   const pattern = esc(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return safe.replace(new RegExp(pattern, "gi"), (m) => `<mark>${m}</mark>`);
 }
 
+// ================= Thẻ từ đầy đủ =================
 function cardHtml(key, it) {
-  const badge = it.count > 1 ? `<span class="again">tra ${it.count} lần</span>` : "";
-  const ipa = it.ipa ? `<span>${esc(it.ipa)}</span>` : "";
-  const lemma = it.lemma ? `<span class="lemma">gốc: ${esc(it.lemma)}</span>` : "";
-  const vi = it.vi;
+  const badge = it.count > 1
+    ? `<span class="again" title="Lần tra gần nhất: ${esc(new Date(it.lastSeen).toLocaleString("vi-VN"))}">tra ${it.count} lần</span>`
+    : "";
+  const ipa = it.ipa ? `<span class="ipa">${esc(it.ipa)}</span>` : "";
+  const lemma = it.lemma ? `<span class="lemma" title="Dạng gốc trong từ điển">gốc: ${esc(it.lemma)}</span>` : "";
+
   let meaning;
-  if (!vi) meaning = `<div class="vi muted" style="font-size:14px">Chưa có nghĩa.</div>`;
-  else if (vi.byPos && vi.byPos.length) {
+  const vi = it.vi;
+  if (!vi) {
+    meaning = `<div class="vi muted" style="font-size:12px">${it.infoV ? "Chưa tìm được nghĩa." : "Đang tra nghĩa…"}</div>`;
+  } else if (vi.byPos && vi.byPos.length) {
     meaning = `<div class="vi">${vi.byPos.map((x) =>
-      `<div class="vrow">${posChip(x.pos)}<span>${esc(x.terms.join(", "))}</span></div>`).join("")}</div>`;
+      `<div class="vrow">${posLabel(x.pos, true)}${esc(x.terms.join(", "))}</div>`).join("")}</div>`;
   } else {
-    meaning = `<div class="vi"><div class="vrow">${(it.pos || []).slice(0, 1).map(posChip).join("")}<span>${esc(vi.main)}</span></div></div>`;
+    const p = (it.pos || [])[0];
+    meaning = `<div class="vi"><div class="vrow">${p ? posLabel(p, true) : ""}${esc(vi.main)}</div></div>`;
   }
-  const syn = (it.synonyms || []).length
-    ? `<div class="syn">Đồng nghĩa: ${it.synonyms.map((s) => `<b>${esc(s)}</b>`).join(", ")}</div>` : "";
+
+  const syn = (it.synonyms || []).length ? `<div class="syn">≈ ${esc(it.synonyms.join(", "))}</div>` : "";
+  const cols = (it.collocations || []).length
+    ? `<div class="cols">${it.collocations.map((c) =>
+        `<span class="col" title="${esc(c.vi || "")}"><b>${esc(c.en)}</b>${c.vi ? ` <i>${esc(c.vi)}</i>` : ""}</span>`).join("")}</div>`
+    : "";
+
+  // Tô từ trong câu mẫu: câu dùng dạng gốc (reimburse) thay vì dạng đã tra (reimbursed) thì tô dạng gốc
   const exWord = it.example && it.lemma && !it.example.en.toLowerCase().includes(it.word.toLowerCase()) ? it.lemma : it.word;
   const ex = it.example && it.example.en
-    ? `<div class="ex"><p>${highlight(it.example.en, exWord)} ${playBtn(it.example.en, "", true)}</p>
-       ${it.example.vi ? `<p class="tr">${esc(it.example.vi)}</p>` : ""}</div>` : "";
+    ? `<div class="ex"><p class="en">“${highlight(it.example.en, exWord)}” ${playBtn(it.example.en, "", true)}</p>
+       ${it.example.vi ? `<p class="tr">${esc(it.example.vi)}</p>` : ""}</div>`
+    : "";
+
   return `
-    <div class="item">
-      <div class="top"><span class="word" data-word="${esc(it.word)}">${esc(it.word)}</span>${badge}</div>
-      <div class="meta">${playBtn(it.lemma || it.word, it.audio)}${ipa}${lemma}</div>
-      ${meaning}${syn}${ex}
+    <div class="item p-${posCls(mainPos(it))}" data-key="${esc(key)}">
+      <div class="top">
+        <span class="word" data-word="${esc(it.word)}" title="Xem ảnh">${esc(it.word)}</span>
+        ${ipa}${badge}${lemma}
+        <span class="acts">${playBtn(it.lemma || it.word, it.audio)}<button class="del" data-key="${esc(key)}" title="Xoá từ này">×</button></span>
+      </div>
+      ${meaning}${syn}${cols}${ex}
     </div>`;
 }
+
+// Dòng gọn: từ + từ loại + nghĩa ngắn
 function rowHtml(it) {
   const p = mainPos(it);
   const vi = it.vi || {};
   const m = (vi.byPos && vi.byPos[0] ? vi.byPos[0].terms.slice(0, 3).join(", ") : vi.main) || "…";
   return `<div class="row"><span class="word" data-word="${esc(it.word)}">${esc(it.word)}</span>
-    ${p ? posChip(p) : ""}<span class="m">${esc(m)}</span></div>`;
+    ${p ? posLabel(p, true) : ""}<span class="m">${esc(m)}</span></div>`;
 }
 
-// ----- Từ vựng -----
+// ================= Tab Từ vựng =================
 function matches(key, it) {
   const q = qEl.value.trim().toLowerCase();
   if (!q || key.includes(q)) return true;
   const vi = it.vi || {};
-  return [vi.main, ...(vi.byPos || []).flatMap((x) => x.terms), ...(it.synonyms || [])].join(" ").toLowerCase().includes(q);
+  const text = [vi.main, ...(vi.byPos || []).flatMap((x) => x.terms), ...(it.synonyms || []),
+    ...(it.collocations || []).flatMap((c) => [c.en, c.vi])].join(" ").toLowerCase();
+  return text.includes(q);
 }
+
+function daysItems() {
+  return Object.entries(words).filter(([k, it]) => matches(k, it)).sort(byNewest);
+}
+
+// "Hôm nay" kèm thứ, ngày cho dễ nhớ: "3 từ · thứ Tư 9/12"
+function daySuffix(key) {
+  if (key !== dayKey(Date.now()) && key !== dayKey(Date.now() - DAY)) return "";
+  const [y, m, d] = key.split("-").map(Number);
+  const wd = new Date(y, m - 1, d).toLocaleDateString("vi-VN", { weekday: "long" });
+  return ` · ${wd.toLowerCase()} ${d}/${m}`;
+}
+
 function renderDays() {
   const el = $("tab-days");
-  if (!Object.keys(words).length) {
-    el.innerHTML = `<div class="empty">Chưa có từ nào.<br>Tra từ trên máy tính bằng extension, rồi bấm nút tải lại ở trên.</div>`;
+  const all = Object.keys(words);
+  if (!all.length) {
+    el.innerHTML = `<div class="empty"><span class="serif">Sổ đang trống</span>Gõ từ vào ô phía trên, hoặc bôi đen một từ trên trang bất kỳ rồi bấm nút ảnh xanh.</div>`;
     return;
   }
-  const items = Object.entries(words).filter(([k, it]) => matches(k, it)).sort(byNewest);
-  if (!items.length) { el.innerHTML = `<div class="empty">Không thấy từ nào khớp.</div>`; return; }
+  const items = daysItems();
+  if (!items.length) {
+    el.innerHTML = `<div class="empty">Không thấy từ nào khớp.</div>`;
+    return;
+  }
+
   const groups = [];
   for (const e of items) {
     const k = dayKey(e[1].firstSeen);
     if (!groups.length || groups[groups.length - 1].key !== k) groups.push({ key: k, items: [] });
     groups[groups.length - 1].items.push(e);
   }
+
+  const today = dayKey(Date.now());
   let html = "";
-  if (!qEl.value.trim() && groups[0].key !== dayKey(Date.now())) {
-    html += `<div class="day">Hôm nay</div><div class="none-today">Hôm nay chưa tra từ nào.</div>`;
+  if (!qEl.value.trim() && groups[0].key !== today) {
+    html += `<div class="day"><span class="serif">Hôm nay</span><span class="n"></span></div><div class="none-today">Hôm nay chưa tra từ nào.</div>`;
   }
-  html += groups.map((g) => `<div class="day">${dayLabel(g.key)}<span class="n">${g.items.length} từ</span></div>
+  html += groups.map((g) => `
+    <div class="day"><span class="serif">${dayLabel(g.key)}</span><span class="n">${g.items.length} từ${daySuffix(g.key)}</span>
+      <button class="mini" data-day="${g.key}" data-act="quizlet" title="Copy các từ ngày này cho Quizlet">Quizlet</button><span class="dot">·</span><button class="mini" data-day="${g.key}" data-act="csv" title="Tải CSV các từ ngày này">CSV</button>
+    </div>
     ${g.items.map(([k, it]) => cardHtml(k, it)).join("")}`).join("");
   el.innerHTML = html;
 }
 
-// ----- Biểu đồ tròn -----
+// ================= Biểu đồ tròn dùng chung =================
+// slices: [{id, label, value, color}]
 function donutHtml(scope, slices, selId, size, center) {
   const total = slices.reduce((a, s) => a + s.value, 0) || 1;
   const gap = slices.filter((s) => s.value).length > 1 ? 0.8 : 0;
@@ -314,67 +549,92 @@ function donutHtml(scope, slices, selId, size, center) {
     const pct = (s.value / total) * 100;
     const len = Math.max(pct - gap, 0.3);
     const c = `<circle class="sl${selId === s.id ? " sel" : ""}" data-sel="${scope}|${esc(s.id)}" cx="21" cy="21" r="15.9155"
-      fill="none" stroke="${s.color}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${off}"></circle>`;
+      fill="none" stroke="${s.color}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${off}">
+      <title>${esc(s.label)}: ${s.value}</title></circle>`;
     off -= pct;
     return c;
   }).join("");
   return `<div class="donut" style="width:${size}px;height:${size}px">
-    <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--grid)" stroke-width="6"/>${rings}</svg>
-    <div class="ctr"><b>${esc(center[0])}</b><span>${esc(center[1])}</span></div></div>`;
+      <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--grid)" stroke-width="6"/>${rings}</svg>
+      <div class="ctr"><b>${esc(center[0])}</b><span>${esc(center[1])}</span></div>
+    </div>`;
 }
+
 function legendHtml(scope, slices, selId) {
   return slices.map((s) => `<div class="lg${selId === s.id ? " sel" : ""}" data-sel="${scope}|${esc(s.id)}">
     <i style="background:${s.color}"></i><span>${esc(s.label)}</span><b>${s.value}</b></div>`).join("");
 }
 
-// ----- Hay quên -----
+// ================= Tab Hay quên =================
+// Từ phải tra lại từ 2 lần trở lên, tra lại càng nhiều càng hay quên
 function hardEntries() {
-  return Object.entries(words).filter(([, it]) => it.count >= 2)
+  return Object.entries(words)
+    .filter(([, it]) => it.count >= 2)
     .sort((a, b) => b[1].count - a[1].count || b[1].lastSeen - a[1].lastSeen);
 }
+
 function hardSlices() {
   const list = hardEntries();
   const colors = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
   const top = list.slice(0, 6).map(([k, it], i) => ({ id: k, label: it.word, value: it.count - 1, color: colors[i], keys: [k] }));
   const rest = list.slice(6);
-  if (rest.length) top.push({ id: "__other", label: `Khác (${rest.length} từ)`,
-    value: rest.reduce((a, [, it]) => a + it.count - 1, 0), color: "var(--s7)", keys: rest.map(([k]) => k) });
+  if (rest.length) {
+    top.push({
+      id: "__other", label: `Khác (${rest.length} từ)`, value: rest.reduce((a, [, it]) => a + it.count - 1, 0),
+      color: "var(--s7)", keys: rest.map(([k]) => k)
+    });
+  }
   return top;
 }
+
+function hardSelected() {
+  if (!sel.hard) return null;
+  return hardSlices().find((s) => s.id === sel.hard) || null;
+}
+
 function renderHard() {
   const el = $("tab-hard");
   const list = hardEntries();
-  if (!list.length) { el.innerHTML = `<div class="empty">Chưa có từ nào phải tra lại.</div>`; return; }
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">Chưa có từ nào phải tra lại.<br>Từ nào bạn tra từ 2 lần trở lên sẽ hiện ở đây.</div>`;
+    return;
+  }
   const weekAgo = Date.now() - 7 * DAY;
   const againWeek = list.reduce((a, [, it]) => a + historyOf(it).filter((ts, i) => i > 0 && ts >= weekAgo).length, 0);
   const slices = hardSlices();
-  const picked = sel.hard ? slices.find((s) => s.id === sel.hard) : null;
+  const picked = hardSelected();
   if (!picked) sel.hard = null;
   const total = slices.reduce((a, s) => a + s.value, 0);
   const center = picked ? [picked.id === "__other" ? "Khác" : picked.label, `${picked.value} lần tra lại`] : [String(total), "lần tra lại"];
+
   el.innerHTML = `
     <div class="stats two">
       <div class="stat"><b>${list.length}</b><span>từ hay quên</span></div>
-      <div class="stat"><b>${againWeek}</b><span>lần tra lại trong 7 ngày</span></div>
+      <div class="stat"><b>${againWeek}</b><span>lần tra lại trong 7 ngày qua</span></div>
     </div>
     <div class="box">
-      <div class="box-title"><span>Số lần phải tra lại · chạm để xem</span></div>
-      <div class="hard-wrap">${donutHtml("hard", slices, sel.hard, 170, center)}<div>${legendHtml("hard", slices, sel.hard)}</div></div>
+      <div class="box-title"><span>Số lần phải tra lại của từng từ · bấm để xem</span></div>
+      <div class="hard-wrap">
+        ${donutHtml("hard", slices, sel.hard, 136, center)}
+        <div>${legendHtml("hard", slices, sel.hard)}</div>
+      </div>
     </div>
-    ${picked ? picked.keys.map((k) => cardHtml(k, words[k])).join("")
-      : `<div class="pick-head">Tất cả từ hay quên<span>${list.length} từ</span></div>` + list.map(([k, it]) => cardHtml(k, it)).join("")}`;
+    ${picked
+      ? picked.keys.map((k) => cardHtml(k, words[k])).join("")
+      : `<div class="pick-head"><b>Tất cả từ hay quên</b><span>${list.length} từ</span></div>` + list.map(([k, it]) => cardHtml(k, it)).join("")}`;
 }
 
-// ----- Thống kê -----
+// ================= Tab Thống kê =================
 function streak() {
   const days = new Set();
   for (const it of Object.values(words)) historyOf(it).forEach((ts) => days.add(dayKey(ts)));
   let t = Date.now();
-  if (!days.has(dayKey(t))) t -= DAY;
+  if (!days.has(dayKey(t))) t -= DAY; // hôm nay chưa tra thì tính đến hôm qua
   let n = 0;
   while (days.has(dayKey(t))) { n++; t -= DAY; }
   return n;
 }
+
 function statsGroups() {
   const all = Object.entries(words);
   const memory = [
@@ -383,39 +643,53 @@ function statsGroups() {
     { id: "mem3", label: "Tra 3+ lần", color: "var(--bad)", test: (it) => it.count >= 3 }
   ];
   const posGroups = [
-    { id: "pos-noun", label: "Danh từ (n)", color: "var(--pn)", test: (it) => mainPos(it) === "noun" },
-    { id: "pos-verb", label: "Động từ (v)", color: "var(--pv)", test: (it) => mainPos(it) === "verb" },
-    { id: "pos-adjective", label: "Tính từ (adj)", color: "var(--padj)", test: (it) => mainPos(it) === "adjective" },
-    { id: "pos-adverb", label: "Trạng từ (adv)", color: "var(--padv)", test: (it) => mainPos(it) === "adverb" },
-    { id: "pos-other", label: "Khác", color: "var(--pother)", test: (it) => !["noun", "verb", "adjective", "adverb"].includes(mainPos(it)) }
+    { id: "pos-noun", label: "n", color: "var(--cn)", test: (it) => mainPos(it) === "noun" },
+    { id: "pos-verb", label: "v", color: "var(--cv)", test: (it) => mainPos(it) === "verb" },
+    { id: "pos-adjective", label: "adj", color: "var(--cadj)", test: (it) => mainPos(it) === "adjective" },
+    { id: "pos-adverb", label: "adv", color: "var(--cadv)", test: (it) => mainPos(it) === "adverb" },
+    { id: "pos-other", label: "khác", color: "var(--cother)",
+      test: (it) => !["noun", "verb", "adjective", "adverb"].includes(mainPos(it)) }
   ];
-  const fill = (g) => { const keys = all.filter(([, it]) => g.test(it)).sort(byNewest).map(([k]) => k); return { ...g, keys, value: keys.length }; };
+  const fill = (g) => {
+    const keys = all.filter(([, it]) => g.test(it)).sort(byNewest).map(([k]) => k);
+    return { ...g, keys, value: keys.length };
+  };
+
+  // 14 ngày gần nhất: từ mới và lần tra lại mỗi ngày
   const days = [];
   for (let i = 13; i >= 0; i--) days.push({ key: dayKey(Date.now() - i * DAY), fresh: 0, again: 0, keys: new Set() });
   const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
-  for (const [k, it] of all) historyOf(it).forEach((ts, i) => {
-    const d = byKey[dayKey(ts)];
-    if (!d) return;
-    i === 0 ? d.fresh++ : d.again++;
-    d.keys.add(k);
-  });
+  for (const [k, it] of all) {
+    historyOf(it).forEach((ts, i) => {
+      const d = byKey[dayKey(ts)];
+      if (!d) return;
+      i === 0 ? d.fresh++ : d.again++;
+      d.keys.add(k);
+    });
+  }
   return { memory: memory.map(fill), pos: posGroups.map(fill).filter((g) => g.value), days };
 }
+
 function statsSelected(g) {
   if (!sel.stats) return null;
   const m = [...g.memory, ...g.pos].find((x) => x.id === sel.stats);
   if (m) return { label: m.label, keys: m.keys };
-  const d = g.days.find((x) => "day:" + x.key === sel.stats);
-  if (d) return { label: `${dayLabel(d.key)} · ${d.fresh} từ mới, ${d.again} lần tra lại`,
-    keys: [...d.keys].sort((a, b) => words[b].firstSeen - words[a].firstSeen) };
+  if (sel.stats.startsWith("day:")) {
+    const d = g.days.find((x) => "day:" + x.key === sel.stats);
+    if (d) {
+      const keys = [...d.keys].sort((a, b) => words[b].firstSeen - words[a].firstSeen);
+      return { label: `${dayLabel(d.key)} · ${d.fresh} từ mới, ${d.again} lần tra lại`, keys };
+    }
+  }
   return null;
 }
+
 function barsSvg(days) {
-  const W = 360, H = 120, L = 18, R = 2, T = 6, B = 18;
+  const W = 400, H = 104, L = 18, R = 2, T = 6, B = 16;
   const maxTotal = Math.max(...days.map((d) => d.fresh + d.again));
   const step = Math.max(1, Math.ceil(Math.max(maxTotal, 4) / 4));
   const yMax = step * 4, plotH = H - T - B, slot = (W - L - R) / days.length;
-  const bw = Math.min(16, slot * 0.62);
+  const bw = Math.min(16, slot * 0.6);
   const y = (v) => T + plotH - (v / yMax) * plotH;
   let out = "";
   for (let v = 0; v <= yMax; v += step * 2) {
@@ -424,65 +698,107 @@ function barsSvg(days) {
   }
   days.forEach((d, i) => {
     const x0 = L + i * slot, x = x0 + (slot - bw) / 2;
-    out += `<g class="col${sel.stats === "day:" + d.key ? " sel" : ""}" data-sel="stats|day:${d.key}">
+    const tip = `${shortDay(d.key)}: ${d.fresh} từ mới, ${d.again} lần tra lại`;
+    out += `<g class="col${sel.stats === "day:" + d.key ? " sel" : ""}" data-sel="stats|day:${d.key}"><title>${tip}</title>
       <rect class="hit" x="${x0}" y="${T}" width="${slot}" height="${plotH}" rx="3" fill="transparent"/>`;
     if (d.fresh) out += `<rect x="${x}" y="${y(d.fresh)}" width="${bw}" height="${y(0) - y(d.fresh)}" rx="2" fill="var(--new)"/>`;
     if (d.again) out += `<rect x="${x}" y="${y(d.fresh + d.again)}" width="${bw}" height="${y(d.fresh) - y(d.fresh + d.again)}" rx="2" fill="var(--again)"/>`;
     out += `</g>`;
     const last = i === days.length - 1;
-    if (last || i % 3 === 1) out += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${last ? "Nay" : shortDay(d.key)}</text>`;
+    if (last || i % 2 === 1) {
+      out += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${last ? "Nay" : shortDay(d.key)}</text>`;
+    }
   });
   return `<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
 }
+
 function renderStats() {
   const el = $("tab-stats");
   const total = Object.keys(words).length;
-  if (!total) { el.innerHTML = `<div class="empty">Chưa có dữ liệu.</div>`; return; }
+  if (!total) {
+    el.innerHTML = `<div class="empty">Chưa có dữ liệu. Tra vài từ là có thống kê ngay.</div>`;
+    return;
+  }
   const g = statsGroups();
   const picked = statsSelected(g);
   if (!picked) sel.stats = null;
   const today = dayKey(Date.now());
   const newToday = Object.values(words).filter((it) => dayKey(it.firstSeen) === today).length;
+  const once = g.memory[0].value;
   const memSel = g.memory.find((x) => x.id === sel.stats);
   const posSel = g.pos.find((x) => x.id === sel.stats);
+
   el.innerHTML = `
     <div class="stats">
       <div class="stat"><b>${total}</b><span>tổng số từ</span></div>
       <div class="stat"><b>${newToday}</b><span>từ mới hôm nay</span></div>
-      <div class="stat"><b>${streak()}</b><span>ngày liên tục</span></div>
+      <div class="stat"><b>${streak()}</b><span>ngày học liên tục</span></div>
     </div>
     <div class="pies">
-      <div class="box"><div class="box-title"><span>Số lần tra</span></div>
-        ${donutHtml("stats", g.memory, sel.stats, 120,
-          memSel ? [String(memSel.value), memSel.label.toLowerCase()] : [`${Math.round((g.memory[0].value / total) * 100)}%`, "nhớ ngay"])}
-        ${legendHtml("stats", g.memory, sel.stats)}</div>
-      <div class="box"><div class="box-title"><span>Theo từ loại</span></div>
-        ${donutHtml("stats", g.pos, sel.stats, 120,
-          posSel ? [String(posSel.value), posSel.label.replace(/ \(.*\)/, "").toLowerCase()] : [String(total), "từ"])}
-        ${legendHtml("stats", g.pos, sel.stats)}</div>
+      <div class="box">
+        <div class="box-title"><span>Số lần tra</span></div>
+        ${donutHtml("stats", g.memory, sel.stats, 104,
+          memSel ? [String(memSel.value), memSel.label.toLowerCase()] : [`${Math.round((once / total) * 100)}%`, "nhớ ngay"])}
+        ${legendHtml("stats", g.memory, sel.stats)}
+      </div>
+      <div class="box">
+        <div class="box-title"><span>Theo từ loại</span></div>
+        ${donutHtml("stats", g.pos, sel.stats, 104,
+          posSel ? [String(posSel.value), (POS[posSel.id.slice(4)] || [0, "từ loại khác"])[1]] : [String(total), "từ"])}
+        ${legendHtml("stats", g.pos, sel.stats)}
+      </div>
     </div>
-    <div class="box" style="margin-top:10px">
-      <div class="box-title"><span>14 ngày gần nhất · chạm cột để xem</span>
+    <div class="box" style="margin-top:8px">
+      <div class="box-title"><span>14 ngày gần nhất · bấm cột để xem</span>
         <span class="legend"><span><i style="background:var(--new)"></i>Từ mới</span><span><i style="background:var(--again)"></i>Tra lại</span></span></div>
       <div class="bars">${barsSvg(g.days)}</div>
     </div>
-    ${picked ? `<div class="box"><div class="pick-head">${esc(picked.label)}<span>${picked.keys.length} từ</span></div>
-      ${picked.keys.map((k) => rowHtml(words[k])).join("") || `<div class="muted">Không có từ nào.</div>`}</div>`
-      : `<div class="hint">Chạm vào biểu đồ để xem danh sách từ</div>`}`;
+    ${picked
+      ? `<div class="box"><div class="pick-head"><b>${esc(picked.label)}</b><span>${picked.keys.length} từ</span></div>
+         ${picked.keys.map((k) => rowHtml(words[k])).join("") || `<div class="muted" style="font-size:12px">Không có từ nào.</div>`}</div>`
+      : `<div class="muted" style="font-size:12px;text-align:center;padding:4px">Bấm vào biểu đồ để xem danh sách từ</div>`}`;
 }
 
-// ----- Tải dữ liệu, sự kiện -----
-function render() { renderDays(); renderHard(); renderStats(); }
+
+
+// ================= Riêng cho app điện thoại =================
+// Link Apps Script + mã lưu trong máy, không nằm trong code công khai trên GitHub
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let cfg = store.get("cfg", null);   // { api, k }
+words = store.get("words", {});     // bản lưu gần nhất, xem được cả khi mất mạng
+let justAdded = null;
+
+function render() { renderDays(); renderHard(); renderStats(); fitHeader(); }
+
+// Tiêu đề ngày dính ngay dưới phần đầu trang
+function fitHeader() {
+  document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+}
+window.addEventListener("resize", fitHeader);
 
 function showTab(name) {
   tab = name;
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tabs button[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   for (const t of ["days", "hard", "stats"]) $("tab-" + t).hidden = t !== name;
   window.scrollTo(0, 0);
 }
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll(".tabs button[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// Kính lúp: hiện / ẩn ô tìm kiếm
+$("searchBtn").addEventListener("click", () => {
+  const show = qEl.hidden;
+  qEl.hidden = !show;
+  $("searchBtn").classList.toggle("on", show);
+  if (show) { if (tab !== "days") showTab("days"); qEl.focus(); }
+  else if (qEl.value) { qEl.value = ""; renderDays(); }
+  fitHeader();
+});
 qEl.addEventListener("input", () => { if (tab !== "days") showTab("days"); renderDays(); });
 
+// Nghe phát âm, xem ảnh, bấm biểu đồ
 document.querySelector("main").addEventListener("click", (e) => {
   const play = e.target.closest(".play");
   if (play) {
@@ -509,6 +825,54 @@ document.querySelector("main").addEventListener("click", (e) => {
   }
 });
 
+// ----- Thêm từ mới: gửi lên Apps Script, máy chủ tự tra nghĩa rồi lưu vào Sheet -----
+function revealAdded() {
+  if (!justAdded) return;
+  const card = [...document.querySelectorAll("#tab-days .item")].find((x) => x.dataset.key === justAdded);
+  justAdded = null;
+  if (!card) return;
+  card.scrollIntoView({ block: "center", behavior: "smooth" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+
+$("addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const word = $("addWord").value.replace(/\s+/g, " ").trim();
+  if (!word) return;
+  if (!/^[A-Za-z][A-Za-z' -]*$/.test(word)) return toast("Chỉ gõ từ hoặc cụm từ tiếng Anh");
+  if (!cfg) return showSetup(true, "Kết nối dữ liệu trước rồi mới thêm từ được.");
+  const btn = $("addBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang tra…";
+  try {
+    const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word }) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
+    words[data.key] = data.word;
+    store.set("words", words);
+    $("addWord").value = "";
+    $("addWord").blur();
+    qEl.value = "";
+    qEl.hidden = true;
+    $("searchBtn").classList.remove("on");
+    justAdded = data.key;
+    showTab("days");
+    render();
+    revealAdded();
+    toast(data.existed ? `"${data.word.word}" đã có, tính thêm 1 lần tra` : `Đã thêm "${data.word.word}"`);
+  } catch (err) {
+    toast(/Lệnh không hợp lệ/.test(err.message)
+      ? "Apps Script chưa cập nhật bản mới, chưa thêm được từ."
+      : "Chưa thêm được: " + (err.message || "mất mạng?"));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Thêm";
+  }
+});
+
+// ----- Kết nối, tải dữ liệu -----
 function stamp(ts) {
   $("updated").textContent = "Cập nhật " + new Date(ts || Date.now()).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 }
@@ -523,12 +887,12 @@ function parseLink(raw) {
 
 function showSetup(show, msg) {
   $("setup").hidden = !show;
-  document.querySelector("main").hidden = show;
-  document.querySelector(".tabs").hidden = show;
-  $("q").hidden = show;
+  for (const el of [document.querySelector("main"), document.querySelector(".tabs"), $("addForm")]) el.hidden = show;
+  if (show) qEl.hidden = true;
   $("setupErr").textContent = msg || "";
   $("setupCancel").hidden = !cfg;
   if (show) $("setupUrl").value = cfg ? `${cfg.api}?k=${cfg.k}` : "";
+  fitHeader();
 }
 
 async function load() {
@@ -558,7 +922,7 @@ async function load() {
 }
 
 $("refresh").addEventListener("click", load);
-$("gear").addEventListener("click", () => showSetup(true));
+$("gear").addEventListener("click", () => showSetup($("setup").hidden));
 $("setupCancel").addEventListener("click", () => showSetup(false));
 $("setupSave").addEventListener("click", () => {
   const c = parseLink($("setupUrl").value);
@@ -569,14 +933,14 @@ $("setupSave").addEventListener("click", () => {
   load();
 });
 
-// Mở lại app (chuyển từ ứng dụng khác về) thì tự lấy dữ liệu mới
+// Quay lại app sau khi chuyển ứng dụng khác thì tự lấy dữ liệu mới
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cfg) load(); });
 
-// Hiện ngay bản đã lưu, rồi tải bản mới
+showTab("days");
 if (cfg) { render(); if (store.get("at", 0)) stamp(store.get("at", 0)); }
 load();
-
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
 </script>
 </body>
 </html>

@@ -1,17 +1,30 @@
 {
-  "name": "Từ vựng",
-  "short_name": "Từ vựng",
-  "description": "Từ vựng đã tra, đồng bộ từ extension trên máy tính",
+  "name": "Lexi – sổ từ vựng",
+  "short_name": "Lexi",
+  "description": "Lexi – sổ từ vựng, đồng bộ từ extension trên máy tính",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1a73e8",
+  "background_color": "#FBF7EE",
+  "theme_color": "#FBF7EE",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

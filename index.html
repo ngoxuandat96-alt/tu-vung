@@ -165,7 +165,8 @@
   .del:hover { color: var(--danger); }
   .lemma { font-size: 11px; color: var(--muted); }
   .vi { margin-top: 3px; }
-  .vrow { margin-top: 1px; }
+  .vrow { margin-top: 1px; display: flex; align-items: baseline; }
+  .vrow .plabel { flex: none; }
   .plabel { display: inline-block; min-width: 38px; margin-right: 4px; font-size: 14.5px; font-weight: 600; font-style: italic; cursor: help; }
   .pl-noun { color: var(--pn); } .pl-verb { color: var(--pv); } .pl-adjective { color: var(--padj); }
   .pl-adverb { color: var(--padv); } .pl-other { color: var(--pother); }
@@ -255,7 +256,8 @@
   .day { top: var(--hdr, 0px); padding: 14px 0 9px; }
   .day .serif { font-size: 17px; }
   .day .n { font-size: 12.5px; }
-  .del, .mini, .dot { display: none !important; }
+  .mini, .dot { display: none !important; }
+  .acts .del { font-size: 22px; padding: 2px 6px; margin-left: 2px; }
   .item { padding: 12px 14px; margin-bottom: 10px; }
   .word { font-size: 23px; }
   .ipa { font-size: 13.5px; }
@@ -771,7 +773,11 @@ let cfg = store.get("cfg", null);   // { api, k }
 words = store.get("words", {});     // bản lưu gần nhất, xem được cả khi mất mạng
 let justAdded = null;
 
-function render() { renderDays(); renderHard(); renderStats(); fitHeader(); }
+function render() {
+  // Từ trên Sheet chưa có nghĩa: ghi "chưa tìm được nghĩa" thay vì "đang tra" mãi
+  for (const it of Object.values(words)) if (!it.vi && !it.infoV) it.infoV = 1;
+  renderDays(); renderHard(); renderStats(); fitHeader();
+}
 
 // Tiêu đề ngày dính ngay dưới phần đầu trang
 function fitHeader() {
@@ -812,6 +818,8 @@ document.querySelector("main").addEventListener("click", (e) => {
     else speak();
     return;
   }
+  const del = e.target.closest(".del");
+  if (del) { deleteWord(del.dataset.key); return; }
   const w = e.target.closest(".word");
   if (w) {
     window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(w.dataset.word), "_blank");
@@ -824,6 +832,28 @@ document.querySelector("main").addEventListener("click", (e) => {
     scope === "hard" ? renderHard() : renderStats();
   }
 });
+
+// ----- Xoá từ: xoá ngay trên máy, rồi báo Apps Script (extension sẽ xoá theo) -----
+async function deleteWord(key) {
+  const it = words[key];
+  if (!it || !cfg) return;
+  if (!confirm(`Xoá "${it.word}" khỏi Lexi?`)) return;
+  delete words[key];
+  store.set("words", words);
+  render();
+  try {
+    const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "delete", keys: [key] }) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
+    toast(`Đã xoá "${it.word}"`);
+  } catch (err) {
+    // không xoá được trên Sheet: trả từ lại cho khỏi lệch dữ liệu
+    words[key] = it;
+    store.set("words", words);
+    render();
+    toast("Chưa xoá được (mất mạng?). Thử lại sau.");
+  }
+}
 
 // ----- Thêm từ mới: gửi lên Apps Script, máy chủ tự tra nghĩa rồi lưu vào Sheet -----
 function revealAdded() {

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#1a73e8">
+<title>Từ vựng</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #e6e6e6;
+    --card: #f5f6f8; --accent: #1a73e8; --hl: #fff2a8; --danger: #c5221f;
+    --new: #1a73e8; --again: #f29900; --grid: #e3e3e3; --hover: rgba(0,0,0,.05);
+    --s1: #d93025; --s2: #e8710a; --s3: #f9ab00; --s4: #c2185b; --s5: #7b1fa2; --s6: #1a73e8; --s7: #9aa0a6;
+    --ok: #188038; --mid: #1a73e8; --bad: #f29900;
+    --pn: #1a73e8; --pv: #188038; --padj: #e8710a; --padv: #7b1fa2; --pother: #9aa0a6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1b1e; --fg: #ececec; --muted: #a0a0a6; --line: #34343a;
+      --card: #26262b; --accent: #8ab4f8; --hl: #5c5220; --danger: #f28b82;
+      --new: #8ab4f8; --again: #fdd663; --grid: #3a3a40; --hover: rgba(255,255,255,.07);
+      --s1: #f28b82; --s2: #fcad70; --s3: #fdd663; --s4: #ff8bcb; --s5: #d7aefb; --s6: #8ab4f8; --s7: #80868b;
+      --ok: #81c995; --mid: #8ab4f8; --bad: #fdd663;
+      --pn: #8ab4f8; --pv: #81c995; --padj: #fcad70; --padv: #d7aefb; --pother: #80868b;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 15px/1.5 Roboto, "Segoe UI", system-ui, sans-serif; }
+  button { font: inherit; color: inherit; }
+  header {
+    position: sticky; top: 0; z-index: 3; background: var(--bg);
+    padding: 12px 16px 0; border-bottom: 1px solid var(--line);
+  }
+  .title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 20px; }
+  #updated { font-size: 12px; color: var(--muted); margin-left: auto; }
+  #refresh {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  #refresh svg { width: 18px; height: 18px; fill: var(--accent); }
+  #refresh.spin svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  input[type=search] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--fg); font: inherit; font-size: 15px;
+  }
+  .tabs { display: flex; margin-top: 8px; }
+  .tabs button {
+    flex: 1; border: none; background: none; color: var(--muted); font-size: 15px;
+    padding: 10px 4px 11px; border-bottom: 3px solid transparent;
+  }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  main { padding: 0 12px 40px; }
+  section[hidden] { display: none; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .muted { color: var(--muted); }
+  .err { margin: 16px 4px; padding: 12px; border-radius: 10px; background: #fce8e6; color: #a50e0e; font-size: 14px; }
+
+  .day { display: flex; align-items: baseline; gap: 8px; padding: 16px 4px 8px; font-weight: 600; font-size: 15px; }
+  .day .n { font-weight: normal; font-size: 13px; color: var(--muted); }
+  .none-today { font-size: 14px; color: var(--muted); padding: 0 4px 6px; }
+
+  .item { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .word { font-weight: 600; font-size: 18px; color: var(--accent); }
+  .again { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--again); color: #1f1f1f; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; }
+  .lemma { font-size: 13px; color: var(--muted); }
+  .play {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; vertical-align: middle;
+  }
+  .play svg { width: 17px; height: 17px; fill: var(--accent); }
+  .play.sm { width: 26px; height: 26px; border: none; background: none; }
+  .vi { margin-top: 6px; }
+  .vrow { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
+  .pos {
+    flex: none; min-width: 36px; text-align: center; font-size: 12px; font-weight: 600; padding: 0 7px;
+    border-radius: 5px; line-height: 20px; background: var(--grid); color: var(--muted);
+  }
+  .pos-n { background: #e6f0fe; color: #1a5bc4; }
+  .pos-v { background: #e7f6ea; color: #1e7b34; }
+  .pos-adj { background: #fdeee0; color: #b25b0c; }
+  .pos-adv { background: #f3e8fd; color: #7a3fb5; }
+  @media (prefers-color-scheme: dark) {
+    .pos-n { background: #1f3350; color: #9cc2ff; }
+    .pos-v { background: #1d3b26; color: #8fd6a1; }
+    .pos-adj { background: #43301d; color: #f6b97c; }
+    .pos-adv { background: #36284a; color: #cfa8f5; }
+    .err { background: #5c1d19; color: #f6aea9; }
+  }
+  .syn { margin-top: 5px; font-size: 14px; color: var(--muted); }
+  .syn b { color: var(--fg); font-weight: 600; }
+  .ex { margin-top: 9px; padding-left: 11px; border-left: 3px solid var(--grid); }
+  .ex p { margin: 0; }
+  .ex .tr { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; }
+  .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { background: var(--card); border-radius: 12px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .box { background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .box-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pies .box { margin-bottom: 0; }
+  .donut { position: relative; margin: 0 auto 6px; }
+  .donut svg { display: block; width: 100%; height: 100%; }
+  .donut .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .donut .ctr b { font-size: 18px; line-height: 1.15; max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .donut .ctr span { font-size: 12px; color: var(--muted); }
+  circle.sl { transition: stroke-width .12s; }
+  circle.sl.sel { stroke-width: 8.5; }
+  .lg { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 5px 6px; border-radius: 6px; }
+  .lg.sel { background: var(--hover); }
+  .lg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .lg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lg b { margin-left: auto; font-weight: 600; }
+  .hard-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .legend { display: flex; gap: 12px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+  .bars svg { display: block; width: 100%; height: auto; }
+  .bars svg text { fill: var(--muted); font: 10px Roboto, system-ui, sans-serif; }
+  .bars .col.sel rect.hit { fill: var(--hover); }
+  .pick-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 8px; font-weight: 600; font-size: 15px; }
+  .pick-head span { font-weight: normal; font-size: 13px; color: var(--muted); }
+  .row { display: flex; align-items: baseline; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: none; }
+  .row .word { font-size: 16px; }
+  .row .m { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #gear {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  #gear svg { width: 18px; height: 18px; fill: var(--muted); }
+  #setup { padding: 16px; }
+  #setup[hidden] { display: none; }
+  #setup h2 { margin: 4px 0 8px; font-size: 18px; }
+  #setup p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  #setupUrl { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; }
+  #setupErr { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 4px; }
+  .setup-row { display: flex; gap: 8px; margin-top: 10px; }
+  .setup-row button { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+  .setup-row .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .offline { margin: 10px 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--card); color: var(--muted); font-size: 13px; }
+  .hint { font-size: 13px; text-align: center; padding: 6px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Từ vựng</h1>
+      <span id="updated"></span>
+      <button id="gear" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+      <button id="refresh" aria-label="Tải lại"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+    </div>
+    <input type="search" id="q" placeholder="Tìm theo từ hoặc nghĩa…">
+    <nav class="tabs">
+      <button data-tab="days" class="on">Từ vựng</button>
+      <button data-tab="hard">Hay quên</button>
+      <button data-tab="stats">Thống kê</button>
+    </nav>
+  </header>
+  <section id="setup" hidden>
+    <h2>Kết nối dữ liệu</h2>
+    <p>Dán link Apps Script của bạn (đoạn kết thúc bằng <b>/exec?k=…</b>). Link chỉ lưu trong máy này, không đưa lên GitHub.</p>
+    <input type="url" id="setupUrl" placeholder="https://script.google.com/macros/s/…/exec?k=…">
+    <div id="setupErr"></div>
+    <div class="setup-row"><button id="setupSave" class="primary">Lưu và tải dữ liệu</button><button id="setupCancel">Huỷ</button></div>
+  </section>
+  <main>
+    <section id="tab-days"><div class="empty">Đang tải…</div></section>
+    <section id="tab-hard" hidden></section>
+    <section id="tab-stats" hidden></section>
+  </main>
+
+<script>
+// Link Apps Script + mã lưu trong máy (localStorage), không nằm trong code công khai
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let cfg = store.get("cfg", null);         // { api, k }
+let words = store.get("words", {});       // bản lưu gần nhất, xem được cả khi mất mạng
+let tab = "days";
+const sel = { hard: null, stats: null };
+const $ = (id) => document.getElementById(id);
+const qEl = $("q");
+const DAY = 864e5;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function dayKey(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function dayLabel(key) {
+  if (key === dayKey(Date.now())) return "Hôm nay";
+  if (key === dayKey(Date.now() - DAY)) return "Hôm qua";
+  const [y, m, d] = key.split("-").map(Number);
+  const wd = new Date(y, m - 1, d).toLocaleDateString("vi-VN", { weekday: "long" });
+  return `${wd.charAt(0).toUpperCase() + wd.slice(1)}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+}
+function shortDay(key) { const [, m, d] = key.split("-").map(Number); return `${d}/${m}`; }
+function historyOf(it) {
+  if (Array.isArray(it.history) && it.history.length) return it.history;
+  const h = [it.firstSeen];
+  for (let i = 1; i < it.count; i++) h.push(it.lastSeen || it.firstSeen);
+  return h;
+}
+const byNewest = (a, b) => b[1].firstSeen - a[1].firstSeen;
+
+const POS = {
+  noun: ["n", "danh từ"], verb: ["v", "động từ"], adjective: ["adj", "tính từ"],
+  adverb: ["adv", "trạng từ"], preposition: ["prep", "giới từ"], conjunction: ["conj", "liên từ"],
+  pronoun: ["pron", "đại từ"], interjection: ["interj", "thán từ"], determiner: ["det", "hạn định từ"],
+  article: ["art", "mạo từ"], numeral: ["num", "số từ"]
+};
+const posShort = (p) => (POS[p] || [p])[0];
+const posChip = (p) => `<span class="pos pos-${esc(posShort(p))}">${esc(posShort(p))}</span>`;
+function mainPos(it) {
+  const vi = it.vi || {};
+  return (vi.byPos && vi.byPos[0] && vi.byPos[0].pos) || (it.pos || [])[0] || "";
+}
+const SPEAKER = `<svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
+const playBtn = (text, audio, small) =>
+  `<button class="play${small ? " sm" : ""}" data-text="${esc(text)}" data-audio="${esc(audio || "")}" aria-label="Nghe">${SPEAKER}</button>`;
+function highlight(sentence, word) {
+  const safe = esc(sentence);
+  const pattern = esc(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return safe.replace(new RegExp(pattern, "gi"), (m) => `<mark>${m}</mark>`);
+}
+
+function cardHtml(key, it) {
+  const badge = it.count > 1 ? `<span class="again">tra ${it.count} lần</span>` : "";
+  const ipa = it.ipa ? `<span>${esc(it.ipa)}</span>` : "";
+  const lemma = it.lemma ? `<span class="lemma">gốc: ${esc(it.lemma)}</span>` : "";
+  const vi = it.vi;
+  let meaning;
+  if (!vi) meaning = `<div class="vi muted" style="font-size:14px">Chưa có nghĩa.</div>`;
+  else if (vi.byPos && vi.byPos.length) {
+    meaning = `<div class="vi">${vi.byPos.map((x) =>
+      `<div class="vrow">${posChip(x.pos)}<span>${esc(x.terms.join(", "))}</span></div>`).join("")}</div>`;
+  } else {
+    meaning = `<div class="vi"><div class="vrow">${(it.pos || []).slice(0, 1).map(posChip).join("")}<span>${esc(vi.main)}</span></div></div>`;
+  }
+  const syn = (it.synonyms || []).length
+    ? `<div class="syn">Đồng nghĩa: ${it.synonyms.map((s) => `<b>${esc(s)}</b>`).join(", ")}</div>` : "";
+  const exWord = it.example && it.lemma && !it.example.en.toLowerCase().includes(it.word.toLowerCase()) ? it.lemma : it.word;
+  const ex = it.example && it.example.en
+    ? `<div class="ex"><p>${highlight(it.example.en, exWord)} ${playBtn(it.example.en, "", true)}</p>
+       ${it.example.vi ? `<p class="tr">${esc(it.example.vi)}</p>` : ""}</div>` : "";
+  return `
+    <div class="item">
+      <div class="top"><span class="word" data-word="${esc(it.word)}">${esc(it.word)}</span>${badge}</div>
+      <div class="meta">${playBtn(it.lemma || it.word, it.audio)}${ipa}${lemma}</div>
+      ${meaning}${syn}${ex}
+    </div>`;
+}
+function rowHtml(it) {
+  const p = mainPos(it);
+  const vi = it.vi || {};
+  const m = (vi.byPos && vi.byPos[0] ? vi.byPos[0].terms.slice(0, 3).join(", ") : vi.main) || "…";
+  return `<div class="row"><span class="word" data-word="${esc(it.word)}">${esc(it.word)}</span>
+    ${p ? posChip(p) : ""}<span class="m">${esc(m)}</span></div>`;
+}
+
+// ----- Từ vựng -----
+function matches(key, it) {
+  const q = qEl.value.trim().toLowerCase();
+  if (!q || key.includes(q)) return true;
+  const vi = it.vi || {};
+  return [vi.main, ...(vi.byPos || []).flatMap((x) => x.terms), ...(it.synonyms || [])].join(" ").toLowerCase().includes(q);
+}
+function renderDays() {
+  const el = $("tab-days");
+  if (!Object.keys(words).length) {
+    el.innerHTML = `<div class="empty">Chưa có từ nào.<br>Tra từ trên máy tính bằng extension, rồi bấm nút tải lại ở trên.</div>`;
+    return;
+  }
+  const items = Object.entries(words).filter(([k, it]) => matches(k, it)).sort(byNewest);
+  if (!items.length) { el.innerHTML = `<div class="empty">Không thấy từ nào khớp.</div>`; return; }
+  const groups = [];
+  for (const e of items) {
+    const k = dayKey(e[1].firstSeen);
+    if (!groups.length || groups[groups.length - 1].key !== k) groups.push({ key: k, items: [] });
+    groups[groups.length - 1].items.push(e);
+  }
+  let html = "";
+  if (!qEl.value.trim() && groups[0].key !== dayKey(Date.now())) {
+    html += `<div class="day">Hôm nay</div><div class="none-today">Hôm nay chưa tra từ nào.</div>`;
+  }
+  html += groups.map((g) => `<div class="day">${dayLabel(g.key)}<span class="n">${g.items.length} từ</span></div>
+    ${g.items.map(([k, it]) => cardHtml(k, it)).join("")}`).join("");
+  el.innerHTML = html;
+}
+
+// ----- Biểu đồ tròn -----
+function donutHtml(scope, slices, selId, size, center) {
+  const total = slices.reduce((a, s) => a + s.value, 0) || 1;
+  const gap = slices.filter((s) => s.value).length > 1 ? 0.8 : 0;
+  let off = 25;
+  const rings = slices.filter((s) => s.value).map((s) => {
+    const pct = (s.value / total) * 100;
+    const len = Math.max(pct - gap, 0.3);
+    const c = `<circle class="sl${selId === s.id ? " sel" : ""}" data-sel="${scope}|${esc(s.id)}" cx="21" cy="21" r="15.9155"
+      fill="none" stroke="${s.color}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${off}"></circle>`;
+    off -= pct;
+    return c;
+  }).join("");
+  return `<div class="donut" style="width:${size}px;height:${size}px">
+    <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--grid)" stroke-width="6"/>${rings}</svg>
+    <div class="ctr"><b>${esc(center[0])}</b><span>${esc(center[1])}</span></div></div>`;
+}
+function legendHtml(scope, slices, selId) {
+  return slices.map((s) => `<div class="lg${selId === s.id ? " sel" : ""}" data-sel="${scope}|${esc(s.id)}">
+    <i style="background:${s.color}"></i><span>${esc(s.label)}</span><b>${s.value}</b></div>`).join("");
+}
+
+// ----- Hay quên -----
+function hardEntries() {
+  return Object.entries(words).filter(([, it]) => it.count >= 2)
+    .sort((a, b) => b[1].count - a[1].count || b[1].lastSeen - a[1].lastSeen);
+}
+function hardSlices() {
+  const list = hardEntries();
+  const colors = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
+  const top = list.slice(0, 6).map(([k, it], i) => ({ id: k, label: it.word, value: it.count - 1, color: colors[i], keys: [k] }));
+  const rest = list.slice(6);
+  if (rest.length) top.push({ id: "__other", label: `Khác (${rest.length} từ)`,
+    value: rest.reduce((a, [, it]) => a + it.count - 1, 0), color: "var(--s7)", keys: rest.map(([k]) => k) });
+  return top;
+}
+function renderHard() {
+  const el = $("tab-hard");
+  const list = hardEntries();
+  if (!list.length) { el.innerHTML = `<div class="empty">Chưa có từ nào phải tra lại.</div>`; return; }
+  const weekAgo = Date.now() - 7 * DAY;
+  const againWeek = list.reduce((a, [, it]) => a + historyOf(it).filter((ts, i) => i > 0 && ts >= weekAgo).length, 0);
+  const slices = hardSlices();
+  const picked = sel.hard ? slices.find((s) => s.id === sel.hard) : null;
+  if (!picked) sel.hard = null;
+  const total = slices.reduce((a, s) => a + s.value, 0);
+  const center = picked ? [picked.id === "__other" ? "Khác" : picked.label, `${picked.value} lần tra lại`] : [String(total), "lần tra lại"];
+  el.innerHTML = `
+    <div class="stats two">
+      <div class="stat"><b>${list.length}</b><span>từ hay quên</span></div>
+      <div class="stat"><b>${againWeek}</b><span>lần tra lại trong 7 ngày</span></div>
+    </div>
+    <div class="box">
+      <div class="box-title"><span>Số lần phải tra lại · chạm để xem</span></div>
+      <div class="hard-wrap">${donutHtml("hard", slices, sel.hard, 170, center)}<div>${legendHtml("hard", slices, sel.hard)}</div></div>
+    </div>
+    ${picked ? picked.keys.map((k) => cardHtml(k, words[k])).join("")
+      : `<div class="pick-head">Tất cả từ hay quên<span>${list.length} từ</span></div>` + list.map(([k, it]) => cardHtml(k, it)).join("")}`;
+}
+
+// ----- Thống kê -----
+function streak() {
+  const days = new Set();
+  for (const it of Object.values(words)) historyOf(it).forEach((ts) => days.add(dayKey(ts)));
+  let t = Date.now();
+  if (!days.has(dayKey(t))) t -= DAY;
+  let n = 0;
+  while (days.has(dayKey(t))) { n++; t -= DAY; }
+  return n;
+}
+function statsGroups() {
+  const all = Object.entries(words);
+  const memory = [
+    { id: "mem1", label: "Tra 1 lần", color: "var(--ok)", test: (it) => it.count <= 1 },
+    { id: "mem2", label: "Tra 2 lần", color: "var(--mid)", test: (it) => it.count === 2 },
+    { id: "mem3", label: "Tra 3+ lần", color: "var(--bad)", test: (it) => it.count >= 3 }
+  ];
+  const posGroups = [
+    { id: "pos-noun", label: "Danh từ (n)", color: "var(--pn)", test: (it) => mainPos(it) === "noun" },
+    { id: "pos-verb", label: "Động từ (v)", color: "var(--pv)", test: (it) => mainPos(it) === "verb" },
+    { id: "pos-adjective", label: "Tính từ (adj)", color: "var(--padj)", test: (it) => mainPos(it) === "adjective" },
+    { id: "pos-adverb", label: "Trạng từ (adv)", color: "var(--padv)", test: (it) => mainPos(it) === "adverb" },
+    { id: "pos-other", label: "Khác", color: "var(--pother)", test: (it) => !["noun", "verb", "adjective", "adverb"].includes(mainPos(it)) }
+  ];
+  const fill = (g) => { const keys = all.filter(([, it]) => g.test(it)).sort(byNewest).map(([k]) => k); return { ...g, keys, value: keys.length }; };
+  const days = [];
+  for (let i = 13; i >= 0; i--) days.push({ key: dayKey(Date.now() - i * DAY), fresh: 0, again: 0, keys: new Set() });
+  const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
+  for (const [k, it] of all) historyOf(it).forEach((ts, i) => {
+    const d = byKey[dayKey(ts)];
+    if (!d) return;
+    i === 0 ? d.fresh++ : d.again++;
+    d.keys.add(k);
+  });
+  return { memory: memory.map(fill), pos: posGroups.map(fill).filter((g) => g.value), days };
+}
+function statsSelected(g) {
+  if (!sel.stats) return null;
+  const m = [...g.memory, ...g.pos].find((x) => x.id === sel.stats);
+  if (m) return { label: m.label, keys: m.keys };
+  const d = g.days.find((x) => "day:" + x.key === sel.stats);
+  if (d) return { label: `${dayLabel(d.key)} · ${d.fresh} từ mới, ${d.again} lần tra lại`,
+    keys: [...d.keys].sort((a, b) => words[b].firstSeen - words[a].firstSeen) };
+  return null;
+}
+function barsSvg(days) {
+  const W = 360, H = 120, L = 18, R = 2, T = 6, B = 18;
+  const maxTotal = Math.max(...days.map((d) => d.fresh + d.again));
+  const step = Math.max(1, Math.ceil(Math.max(maxTotal, 4) / 4));
+  const yMax = step * 4, plotH = H - T - B, slot = (W - L - R) / days.length;
+  const bw = Math.min(16, slot * 0.62);
+  const y = (v) => T + plotH - (v / yMax) * plotH;
+  let out = "";
+  for (let v = 0; v <= yMax; v += step * 2) {
+    out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    out += `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
+  }
+  days.forEach((d, i) => {
+    const x0 = L + i * slot, x = x0 + (slot - bw) / 2;
+    out += `<g class="col${sel.stats === "day:" + d.key ? " sel" : ""}" data-sel="stats|day:${d.key}">
+      <rect class="hit" x="${x0}" y="${T}" width="${slot}" height="${plotH}" rx="3" fill="transparent"/>`;
+    if (d.fresh) out += `<rect x="${x}" y="${y(d.fresh)}" width="${bw}" height="${y(0) - y(d.fresh)}" rx="2" fill="var(--new)"/>`;
+    if (d.again) out += `<rect x="${x}" y="${y(d.fresh + d.again)}" width="${bw}" height="${y(d.fresh) - y(d.fresh + d.again)}" rx="2" fill="var(--again)"/>`;
+    out += `</g>`;
+    const last = i === days.length - 1;
+    if (last || i % 3 === 1) out += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${last ? "Nay" : shortDay(d.key)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
+}
+function renderStats() {
+  const el = $("tab-stats");
+  const total = Object.keys(words).length;
+  if (!total) { el.innerHTML = `<div class="empty">Chưa có dữ liệu.</div>`; return; }
+  const g = statsGroups();
+  const picked = statsSelected(g);
+  if (!picked) sel.stats = null;
+  const today = dayKey(Date.now());
+  const newToday = Object.values(words).filter((it) => dayKey(it.firstSeen) === today).length;
+  const memSel = g.memory.find((x) => x.id === sel.stats);
+  const posSel = g.pos.find((x) => x.id === sel.stats);
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${total}</b><span>tổng số từ</span></div>
+      <div class="stat"><b>${newToday}</b><span>từ mới hôm nay</span></div>
+      <div class="stat"><b>${streak()}</b><span>ngày liên tục</span></div>
+    </div>
+    <div class="pies">
+      <div class="box"><div class="box-title"><span>Số lần tra</span></div>
+        ${donutHtml("stats", g.memory, sel.stats, 120,
+          memSel ? [String(memSel.value), memSel.label.toLowerCase()] : [`${Math.round((g.memory[0].value / total) * 100)}%`, "nhớ ngay"])}
+        ${legendHtml("stats", g.memory, sel.stats)}</div>
+      <div class="box"><div class="box-title"><span>Theo từ loại</span></div>
+        ${donutHtml("stats", g.pos, sel.stats, 120,
+          posSel ? [String(posSel.value), posSel.label.replace(/ \(.*\)/, "").toLowerCase()] : [String(total), "từ"])}
+        ${legendHtml("stats", g.pos, sel.stats)}</div>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <div class="box-title"><span>14 ngày gần nhất · chạm cột để xem</span>
+        <span class="legend"><span><i style="background:var(--new)"></i>Từ mới</span><span><i style="background:var(--again)"></i>Tra lại</span></span></div>
+      <div class="bars">${barsSvg(g.days)}</div>
+    </div>
+    ${picked ? `<div class="box"><div class="pick-head">${esc(picked.label)}<span>${picked.keys.length} từ</span></div>
+      ${picked.keys.map((k) => rowHtml(words[k])).join("") || `<div class="muted">Không có từ nào.</div>`}</div>`
+      : `<div class="hint">Chạm vào biểu đồ để xem danh sách từ</div>`}`;
+}
+
+// ----- Tải dữ liệu, sự kiện -----
+function render() { renderDays(); renderHard(); renderStats(); }
+
+function showTab(name) {
+  tab = name;
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  for (const t of ["days", "hard", "stats"]) $("tab-" + t).hidden = t !== name;
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+qEl.addEventListener("input", () => { if (tab !== "days") showTab("days"); renderDays(); });
+
+document.querySelector("main").addEventListener("click", (e) => {
+  const play = e.target.closest(".play");
+  if (play) {
+    const speak = () => {
+      const u = new SpeechSynthesisUtterance(play.dataset.text);
+      u.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    };
+    if (play.dataset.audio) new Audio(play.dataset.audio).play().catch(speak);
+    else speak();
+    return;
+  }
+  const w = e.target.closest(".word");
+  if (w) {
+    window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(w.dataset.word), "_blank");
+    return;
+  }
+  const s = e.target.closest("[data-sel]");
+  if (s) {
+    const [scope, id] = s.dataset.sel.split("|");
+    sel[scope] = sel[scope] === id ? null : id;
+    scope === "hard" ? renderHard() : renderStats();
+  }
+});
+
+function stamp(ts) {
+  $("updated").textContent = "Cập nhật " + new Date(ts || Date.now()).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function parseLink(raw) {
+  let u;
+  try { u = new URL(raw.trim()); } catch (e) { return null; }
+  const k = u.searchParams.get("k");
+  if (u.hostname !== "script.google.com" || !u.pathname.endsWith("/exec") || !k) return null;
+  return { api: u.origin + u.pathname, k };
+}
+
+function showSetup(show, msg) {
+  $("setup").hidden = !show;
+  document.querySelector("main").hidden = show;
+  document.querySelector(".tabs").hidden = show;
+  $("q").hidden = show;
+  $("setupErr").textContent = msg || "";
+  $("setupCancel").hidden = !cfg;
+  if (show) $("setupUrl").value = cfg ? `${cfg.api}?k=${cfg.k}` : "";
+}
+
+async function load() {
+  if (!cfg) return showSetup(true);
+  $("refresh").classList.add("spin");
+  try {
+    const res = await fetch(`${cfg.api}?format=json&k=${encodeURIComponent(cfg.k)}&t=${Date.now()}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
+    words = data.words || {};
+    store.set("words", words);
+    store.set("at", Date.now());
+    document.querySelectorAll(".offline").forEach((x) => x.remove());
+    render();
+    stamp();
+  } catch (e) {
+    const msg = /Sai mã/.test(e.message) ? "Mã truy cập sai. Bấm biểu tượng bánh răng để dán lại link." :
+      "Không tải được dữ liệu mới (mất mạng?). Đang hiện bản lưu gần nhất.";
+    render();
+    if (!document.querySelector(".offline")) {
+      document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="offline">${esc(msg)}</div>`);
+    }
+    if (store.get("at", 0)) stamp(store.get("at", 0));
+  } finally {
+    $("refresh").classList.remove("spin");
+  }
+}
+
+$("refresh").addEventListener("click", load);
+$("gear").addEventListener("click", () => showSetup(true));
+$("setupCancel").addEventListener("click", () => showSetup(false));
+$("setupSave").addEventListener("click", () => {
+  const c = parseLink($("setupUrl").value);
+  if (!c) return showSetup(true, "Link chưa đúng. Phải có dạng https://script.google.com/macros/s/…/exec?k=…");
+  cfg = c;
+  store.set("cfg", cfg);
+  showSetup(false);
+  load();
+});
+
+// Mở lại app (chuyển từ ứng dụng khác về) thì tự lấy dữ liệu mới
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cfg) load(); });
+
+// Hiện ngay bản đã lưu, rồi tải bản mới
+if (cfg) { render(); if (store.get("at", 0)) stamp(store.get("at", 0)); }
+load();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -410,6 +410,10 @@ const posLabel = (p, short) =>
   `<span class="plabel pl-${posCls(p)}" title="${esc((POS[p] || [p, p])[1])}">${esc(short ? posShort(p) : (POS_UPPER[p] || String(p).toUpperCase()))}</span>`;
 
 // Từ loại chính: dòng đầu của Google Dịch, không có thì lấy từ điển
+function hasVi(vi) {
+  return Boolean(vi && ((Array.isArray(vi.byPos) && vi.byPos.length) || (typeof vi.main === "string" && vi.main.trim())));
+}
+
 function mainPos(it) {
   const vi = it.vi || {};
   return (vi.byPos && vi.byPos[0] && vi.byPos[0].pos) || (it.pos || [])[0] || "";
@@ -443,7 +447,7 @@ function cardHtml(key, it) {
 
   let meaning;
   const vi = it.vi;
-  if (!vi) {
+  if (!hasVi(vi)) {
     meaning = `<div class="vi muted" style="font-size:12px">${it.infoV ? "Chưa tìm được nghĩa." : "Đang tra nghĩa…"}</div>`;
   } else if (vi.byPos && vi.byPos.length) {
     meaning = `<div class="vi">${vi.byPos.map((x) =>
@@ -830,6 +834,7 @@ async function fetchVi(word) {
   const byPos = (Array.isArray(d[1]) ? d[1] : [])
     .map((e) => ({ pos: e[0], terms: (Array.isArray(e[1]) ? e[1] : []).slice(0, 4) }))
     .filter((x) => x.pos && x.terms.length);
+  if (!byPos.length && (!main || main.toLowerCase() === word.trim().toLowerCase())) return null;
   return { main, byPos };
 }
 
@@ -944,10 +949,11 @@ const store = {
 let cfg = store.get("cfg", null);   // { api, k }
 words = store.get("words", {});     // bản lưu gần nhất, xem được cả khi mất mạng
 let justAdded = null;
+const addingKeys = new Set();
 
 function render() {
   // Từ trên Sheet chưa có nghĩa: ghi "chưa tìm được nghĩa" thay vì "đang tra" mãi
-  for (const it of Object.values(words)) if (!it.vi && !it.infoV && !it.pending) it.infoV = 1;
+  for (const it of Object.values(words)) if (!hasVi(it.vi) && !it.infoV && !it.pending) it.infoV = 1;
   renderDays(); renderHard(); renderStats(); fitHeader();
 }
 
@@ -1055,6 +1061,42 @@ async function lookupClient(word) {
   };
 }
 
+const viCount = (x) => (JSON.stringify(x || "").match(/"vi":"[^"]+/g) || []).length;
+
+// Gộp dữ liệu trên điện thoại với dữ liệu từ Sheet: không bao giờ để dữ liệu rỗng từ Sheet đè mất nghĩa đã tra
+function mergePhoneWord(local, remote) {
+  if (!local) return { ...remote };
+  if (!remote) return { ...local };
+  const history = [...new Set([...(local.history || []), ...(remote.history || [])])].sort((a, b) => a - b).slice(-100);
+  const out = { ...remote };
+  for (const f of ["ipa", "audio", "lemma", "pos", "synonyms", "collocations", "example"]) {
+    const empty = (v) => !v || (Array.isArray(v) && !v.length);
+    if (empty(out[f]) && !empty(local[f])) out[f] = local[f];
+  }
+  if (!hasVi(out.vi) && hasVi(local.vi)) out.vi = local.vi;
+  else if (hasVi(local.vi) && (local.vi.byPos || []).length && !(out.vi && (out.vi.byPos || []).length)) out.vi = local.vi;
+  if (viCount(local.collocations) > viCount(out.collocations)) out.collocations = local.collocations;
+  if (viCount(local.example) > viCount(out.example)) out.example = local.example;
+  out.count = Math.max(local.count || 1, remote.count || 1, history.length);
+  out.firstSeen = Math.min(local.firstSeen || Infinity, remote.firstSeen || Infinity);
+  out.lastSeen = Math.max(local.lastSeen || 0, remote.lastSeen || 0);
+  out.history = history;
+  if (local.pending) out.pending = true;
+  return out;
+}
+
+async function postUpsertPhone(list) {
+  if (!cfg || !list.length) return;
+  for (let i = 0; i < list.length; i += 50) {
+    const res = await fetch(cfg.api, {
+      method: "POST",
+      body: JSON.stringify({ k: cfg.k, action: "upsert", words: list.slice(i, i + 50) })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
+  }
+}
+
 // Gửi lên Apps Script; mất mạng thì giữ lại trong hàng chờ, lần mở app sau gửi tiếp
 async function postAdd(word, info) {
   const res = await fetch(cfg.api, { method: "POST", body: JSON.stringify({ k: cfg.k, action: "add", word, info }) });
@@ -1065,22 +1107,29 @@ async function postAdd(word, info) {
 
 async function sendAdd(word, info) {
   const key = word.toLowerCase();
+  addingKeys.add(key);
   try {
     const data = await postAdd(word, info);
-    const local = words[data.key];
-    const w = { ...data.word }; // bản trên Sheet, đã có thêm câu mẫu
-    if (local) {
-      // máy chủ thiếu phần nào mà điện thoại đã tra được thì giữ phần của điện thoại
-      for (const f of ["vi", "ipa", "audio", "lemma", "pos", "synonyms", "collocations"]) {
-        const empty = (v) => !v || (Array.isArray(v) && !v.length);
-        if (empty(w[f]) && !empty(local[f])) w[f] = local[f];
-      }
-      const viN = (x) => (JSON.stringify(x || "").match(/"vi":"[^"]+/g) || []).length;
-      if (viN(local.collocations) > viN(w.collocations)) w.collocations = local.collocations;
+    const local = words[data.key] || words[key];
+    const remote = data.word || {};
+    const w = mergePhoneWord(local, remote);
+    delete w.pending;
+    // Nếu câu mẫu máy chủ lấy từ Tatoeba chưa dịch được sang tiếng Việt thì điện thoại tự dịch bù
+    if (w.example && w.example.en && !w.example.vi) {
+      try {
+        const tr = await translateText(w.example.en);
+        if (tr) w.example = { ...w.example, vi: tr };
+      } catch (e) { /* bỏ qua nếu mất mạng */ }
     }
     words[data.key] = w;
     store.set("words", words);
     render();
+    // Nếu bản trên Sheet bị thiếu tiếng Việt (do Apps Script bị chặn Google Dịch hoặc bản cũ), đẩy ngược bản đầy đủ lên Sheet
+    if ((!hasVi(remote.vi) && hasVi(w.vi)) ||
+        viCount(w.collocations) > viCount(remote.collocations) ||
+        viCount(w.example) > viCount(remote.example)) {
+      postUpsertPhone([{ key: data.key, ...w }]).catch(() => {});
+    }
     return true;
   } catch (err) {
     const q = store.get("pendingAdds", []);
@@ -1090,6 +1139,8 @@ async function sendAdd(word, info) {
       ? "Apps Script chưa cập nhật bản mới, từ được giữ trong máy."
       : "Chưa lưu lên được (mất mạng?). Từ được giữ lại, lần sau mở app sẽ gửi tiếp.");
     return false;
+  } finally {
+    addingKeys.delete(key);
   }
 }
 
@@ -1118,7 +1169,7 @@ $("addForm").addEventListener("submit", async (e) => {
   showTab("days");
 
   const old = words[key];
-  if (old && old.vi) {
+  if (old && hasVi(old.vi)) {
     // Từ đã có đủ thông tin: tăng số lần tra ngay, gửi lên ngầm
     old.count = (old.count || 1) + 1;
     old.lastSeen = now;
@@ -1126,20 +1177,30 @@ $("addForm").addEventListener("submit", async (e) => {
     store.set("words", words);
     justAdded = key; render(); revealAdded();
     toast(`"${old.word}" đã có, tính thêm 1 lần tra`);
-    sendAdd(old.word, null);
+    sendAdd(old.word, old);
     return;
   }
 
   // Hiện thẻ ngay, nghĩa điền vào ngay khi tra xong
-  words[key] = { word, count: 1, firstSeen: now, lastSeen: now, history: [now], pending: true };
+  addingKeys.add(key);
+  words[key] = {
+    ...(old || {}),
+    word: old ? old.word : word,
+    count: old ? (old.count || 1) + 1 : 1,
+    firstSeen: (old && old.firstSeen) || now,
+    lastSeen: now,
+    history: [...((old && old.history) || []), now].slice(-100),
+    pending: true
+  };
+  delete words[key].infoV;
   justAdded = key; render(); revealAdded();
   const info = await lookupClient(word);
   words[key] = { ...words[key], ...info, pending: false };
   delete words[key].examples;
-  if (!info.vi && !info.ipa) words[key].infoV = 1;
+  if (!hasVi(info.vi) && !info.ipa) words[key].infoV = 1;
   store.set("words", words);
   justAdded = key; render(); revealAdded();
-  if (info.vi || info.ipa) toast(`Đã thêm "${word}"`);
+  if (hasVi(info.vi) || info.ipa) toast(`Đã thêm "${word}"`);
   sendAdd(word, info); // Apps Script lưu và tìm câu mẫu, xong thẻ tự hiện thêm câu mẫu
 });
 
@@ -1166,6 +1227,73 @@ function showSetup(show, msg) {
   fitHeader();
 }
 
+// Tự vá phần tiếng Việt bị thiếu cho các từ cũ trên Sheet ngay từ điện thoại
+let repairingPhone = false;
+const triedRepair = new Set();
+
+function needsPhoneRepair(it) {
+  if (!it || it.pending) return false;
+  return !hasVi(it.vi) ||
+    (it.example && it.example.en && !it.example.vi) ||
+    (it.collocations || []).some((c) => !c.vi);
+}
+
+async function repairMissingOnPhone() {
+  if (repairingPhone || !cfg) return;
+  repairingPhone = true;
+  try {
+    const targets = Object.entries(words)
+      .filter(([k, it]) => !triedRepair.has(k) && !addingKeys.has(k) && needsPhoneRepair(it))
+      .sort(byNewest)
+      .slice(0, 40);
+    if (!targets.length) return;
+    const patchedList = [];
+    for (const [k] of targets) {
+      triedRepair.add(k);
+      const it = words[k];
+      if (!it || addingKeys.has(k)) continue;
+      const patch = {};
+      try {
+        if (!hasVi(it.vi)) {
+          const vi = await fetchVi(it.word);
+          if (hasVi(vi)) {
+            patch.vi = vi;
+            const pos = (vi.byPos && vi.byPos[0] && vi.byPos[0].pos) || (it.pos || [])[0] || "";
+            if (!(it.collocations || []).length || (it.collocations || []).every((c) => !c.vi)) {
+              const cols = await fetchCollocations(it.lemma || it.word, pos);
+              if (cols.length) patch.collocations = cols;
+            }
+          }
+        }
+        const cols = patch.collocations || it.collocations || [];
+        if (!patch.collocations && cols.length && cols.some((c) => !c.vi)) {
+          const vis = (await translateText(cols.map((c) => c.en).join("\n"))).split("\n").map((s) => s.trim());
+          if (vis.length === cols.length) {
+            patch.collocations = cols.map((c, i) => ({ en: c.en, vi: c.vi || vis[i] || "" }));
+          }
+        }
+        if (it.example && it.example.en && !it.example.vi) {
+          const tr = await translateText(it.example.en);
+          if (tr) patch.example = { ...it.example, vi: tr };
+        }
+      } catch (e) {
+        triedRepair.delete(k); // lỗi mạng tạm thời: cho phép thử lại lần sau
+        break;
+      }
+      if (Object.keys(patch).length && words[k]) {
+        Object.assign(words[k], patch);
+        store.set("words", words);
+        render();
+        patchedList.push({ key: k, ...words[k] });
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (patchedList.length) await postUpsertPhone(patchedList).catch(() => {});
+  } finally {
+    repairingPhone = false;
+  }
+}
+
 async function load() {
   if (!cfg) return showSetup(true);
   $("refresh").classList.add("spin");
@@ -1174,12 +1302,36 @@ async function load() {
     const res = await fetch(`${cfg.api}?format=json&k=${encodeURIComponent(cfg.k)}&t=${Date.now()}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "Lỗi không rõ");
-    words = data.words || {};
+    const remote = data.words || {};
+    const deleted = data.deleted || {};
+    const pendingSet = new Set(store.get("pendingAdds", []).map((x) => x.word.toLowerCase()));
+    const next = {};
+    const pushBack = [];
+    for (const [k, rw] of Object.entries(remote)) {
+      if (!rw || !rw.word) continue;
+      const merged = mergePhoneWord(words[k], rw);
+      next[k] = merged;
+      if (!addingKeys.has(k) &&
+          ((!hasVi(rw.vi) && hasVi(merged.vi)) ||
+           viCount(merged.collocations) > viCount(rw.collocations) ||
+           viCount(merged.example) > viCount(rw.example))) {
+        pushBack.push({ key: k, ...merged });
+      }
+    }
+    // Giữ lại các từ vừa thêm trên điện thoại đang chờ gửi lên Sheet (tránh bị load() xoá mất giữa chừng)
+    for (const [k, lw] of Object.entries(words)) {
+      if (next[k] || !lw || !lw.word) continue;
+      if (deleted[k] && (lw.lastSeen || 0) <= deleted[k]) continue;
+      if (lw.pending || addingKeys.has(k) || pendingSet.has(k)) next[k] = lw;
+    }
+    words = next;
     store.set("words", words);
     store.set("at", Date.now());
     document.querySelectorAll(".offline").forEach((x) => x.remove());
     render();
     stamp();
+    if (pushBack.length) postUpsertPhone(pushBack).catch(() => {});
+    repairMissingOnPhone();
   } catch (e) {
     const msg = /Sai mã/.test(e.message) ? "Mã truy cập sai. Bấm biểu tượng bánh răng để dán lại link." :
       "Không tải được dữ liệu mới (mất mạng?). Đang hiện bản lưu gần nhất.";

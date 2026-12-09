@@ -1068,8 +1068,17 @@ async function sendAdd(word, info) {
   try {
     const data = await postAdd(word, info);
     const local = words[data.key];
-    words[data.key] = data.word; // bản trên Sheet, đã có thêm câu mẫu
-    if (local && !data.word.vi && local.vi) Object.assign(words[data.key], { vi: local.vi });
+    const w = { ...data.word }; // bản trên Sheet, đã có thêm câu mẫu
+    if (local) {
+      // máy chủ thiếu phần nào mà điện thoại đã tra được thì giữ phần của điện thoại
+      for (const f of ["vi", "ipa", "audio", "lemma", "pos", "synonyms", "collocations"]) {
+        const empty = (v) => !v || (Array.isArray(v) && !v.length);
+        if (empty(w[f]) && !empty(local[f])) w[f] = local[f];
+      }
+      const viN = (x) => (JSON.stringify(x || "").match(/"vi":"[^"]+/g) || []).length;
+      if (viN(local.collocations) > viN(w.collocations)) w.collocations = local.collocations;
+    }
+    words[data.key] = w;
     store.set("words", words);
     render();
     return true;

@@ -248,10 +248,53 @@
   #addBtn { font-size: 15px; padding: 0 18px; }
   #addBtn[disabled] { opacity: .7; }
   #q { font-size: 16px; padding: 10px 12px; }
-  .tabs { gap: 22px; margin-top: 14px; }
-  .tabs button[data-tab] { font-size: 15.5px; padding-bottom: 10px; }
-  .tabs .icon-btn { padding-bottom: 10px; }
+  .tabs { gap: 15px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button[data-tab] { font-size: 14.5px; padding-bottom: 10px; flex: none; }
+  .tabs .icon-btn { padding-bottom: 10px; flex: none; }
   .tabs .icon-btn svg { width: 20px; height: 20px; }
+
+  /* ----- Tab TOEIC 950 (học từng đợt 10 từ) ----- */
+  .t-head { background: var(--card); border: 1px solid var(--line2); border-radius: 10px; padding: 11px 13px; margin: 12px 0 9px; }
+  .t-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .t-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .t-title b { font-family: var(--serif); font-weight: 600; font-size: 17px; color: var(--ink-strong); }
+  .t-pill { font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: var(--hover); color: var(--moss); font-weight: 600; }
+  .t-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .t-tools { display: flex; gap: 6px; flex: none; }
+  .t-btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--muted2);
+    border-radius: 8px; padding: 5px 9px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+  .t-btn.on { background: var(--moss); border-color: var(--moss); color: var(--on-moss); font-weight: 600; }
+  .t-bar { height: 6px; background: var(--line2); border-radius: 99px; margin-top: 9px; overflow: hidden; }
+  .t-bar > div { height: 100%; background: var(--moss-2); border-radius: 99px; transition: width .28s; }
+  .t-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .t-more { border: none; background: none; color: var(--moss); font-weight: 600; cursor: pointer; padding: 0; font-size: 12.5px; }
+  .t-hint { font-size: 12.5px; color: var(--copper); margin-top: 6px; }
+  .t-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; margin-bottom: 4px; }
+  .t-chips::-webkit-scrollbar { display: none; }
+  .t-chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted2);
+    border-radius: 99px; padding: 5px 11px; font-size: 13px; white-space: nowrap; cursor: pointer; flex: none;
+  }
+  .t-chip.on { background: var(--moss); border-color: var(--moss); color: var(--on-moss); font-weight: 600; }
+  .t-cat { font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: var(--badge-bg); color: var(--badge-fg); }
+  .t-save {
+    border: 1px solid var(--line); background: transparent; color: var(--moss);
+    border-radius: 7px; padding: 2px 8px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .t-save.saved { border-color: transparent; background: var(--hover); color: var(--muted); cursor: default; }
+  .t-check {
+    height: 27px; padding: 0 9px; border-radius: 99px; border: 1.5px solid var(--line);
+    background: transparent; color: var(--muted2); display: inline-flex; align-items: center;
+    gap: 3px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  }
+  .t-check.done { background: var(--moss-2); border-color: var(--moss-2); color: #fff; }
+  .item.t-done { opacity: .68; }
+  .t-masked .t-mask { filter: blur(5.5px); user-select: none; transition: filter .16s; }
+  .t-masked .item.t-rev .t-mask { filter: none; }
+  .t-masked .item { cursor: pointer; }
   main { overflow: visible; padding: 0 14px 48px; }
   .day { top: var(--hdr, 0px); padding: 14px 0 9px; }
   .day .serif { font-size: 17px; }
@@ -332,6 +375,7 @@
     <nav class="tabs">
       <button data-tab="days">Từ vựng</button>
       <button data-tab="hard">Hay quên</button>
+      <button data-tab="toeic">TOEIC 950</button>
       <button data-tab="stats">Thống kê</button>
       <button class="icon-btn" id="searchBtn" aria-label="Tìm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     </nav>
@@ -339,6 +383,7 @@
   <main>
     <section id="tab-days"><div class="empty">Đang tải…</div></section>
     <section id="tab-hard" hidden></section>
+    <section id="tab-toeic" hidden><div class="empty">Đang tải kho 300 từ ETS TOEIC 950…</div></section>
     <section id="tab-stats" hidden></section>
   </main>
   <div class="toast" id="toast"></div>
@@ -954,7 +999,7 @@ const addingKeys = new Set();
 function render() {
   // Từ trên Sheet chưa có nghĩa: ghi "chưa tìm được nghĩa" thay vì "đang tra" mãi
   for (const it of Object.values(words)) if (!hasVi(it.vi) && !it.infoV && !it.pending) it.infoV = 1;
-  renderDays(); renderHard(); renderStats(); fitHeader();
+  renderDays(); renderHard(); renderToeic(); renderStats(); fitHeader();
 }
 
 // Tiêu đề ngày dính ngay dưới phần đầu trang
@@ -966,7 +1011,11 @@ window.addEventListener("resize", fitHeader);
 function showTab(name) {
   tab = name;
   document.querySelectorAll(".tabs button[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
-  for (const t of ["days", "hard", "stats"]) $("tab-" + t).hidden = t !== name;
+  for (const t of ["days", "hard", "toeic", "stats"]) $("tab-" + t).hidden = t !== name;
+  qEl.placeholder = name === "toeic" ? "Tìm trong 300 từ TOEIC 950…" : "Tìm theo từ hoặc nghĩa…";
+  if (qEl.value.trim()) {
+    name === "toeic" ? renderToeic() : renderDays();
+  }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".tabs button[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -976,11 +1025,274 @@ $("searchBtn").addEventListener("click", () => {
   const show = qEl.hidden;
   qEl.hidden = !show;
   $("searchBtn").classList.toggle("on", show);
-  if (show) { if (tab !== "days") showTab("days"); qEl.focus(); }
-  else if (qEl.value) { qEl.value = ""; renderDays(); }
+  if (show) { if (tab !== "days" && tab !== "toeic") showTab("days"); qEl.focus(); }
+  else if (qEl.value) { qEl.value = ""; renderDays(); renderToeic(); }
   fitHeader();
 });
-qEl.addEventListener("input", () => { if (tab !== "days") showTab("days"); renderDays(); });
+qEl.addEventListener("input", () => {
+  if (tab === "toeic") renderToeic();
+  else { if (tab !== "days") showTab("days"); renderDays(); }
+});
+
+// ================= Kho 300 từ ETS TOEIC Reading 950 (học từng đợt 10 từ) =================
+const TOEIC_BATCH = 10;
+const TOEIC_CATS = {
+  contract: "Pháp lý · Hợp đồng",
+  finance: "Tài chính · Kế toán",
+  hr: "Nhân sự · Điều hành",
+  ops: "Vận hành · Kho vận",
+  part56: "Thương mại · Bẫy Part 5–6"
+};
+const TOEIC_SHORT_CAT = {
+  contract: "Pháp lý",
+  finance: "Tài chính",
+  hr: "Nhân sự",
+  ops: "Vận hành",
+  part56: "Bẫy Part 5–6"
+};
+
+let toeicPool = store.get("toeicPool", []);
+let toeicMap = Object.fromEntries(toeicPool.map((x) => [x.w.toLowerCase(), x]));
+let toeicSt = store.get("toeicSt", { batch: 1, active: [], cursor: 0, done: [] });
+let toeicView = "active";
+let toeicMasked = false;
+const toeicRevealed = new Set();
+
+function saveToeicSt() {
+  store.set("toeicSt", toeicSt);
+}
+
+function ensureToeicBatch() {
+  if (!toeicPool.length) return;
+  const valid = new Set(toeicPool.map((x) => x.w.toLowerCase()));
+  toeicSt.done = [...new Set((toeicSt.done || []).map((k) => k.toLowerCase()).filter((k) => valid.has(k)))];
+  toeicSt.active = (toeicSt.active || []).map((k) => k.toLowerCase()).filter((k) => valid.has(k));
+  if (!toeicSt.active.length) {
+    const doneSet = new Set(toeicSt.done);
+    const first = [];
+    for (let i = 0; i < toeicPool.length && first.length < TOEIC_BATCH; i++) {
+      const k = toeicPool[i].w.toLowerCase();
+      if (!doneSet.has(k)) first.push(k);
+    }
+    toeicSt.active = first;
+    toeicSt.cursor = first.length;
+    toeicSt.batch = Math.max(1, Number(toeicSt.batch) || 1);
+    saveToeicSt();
+  }
+}
+
+function advanceToeicBatch(manual) {
+  if (!toeicPool.length) return;
+  const doneSet = new Set(toeicSt.done || []);
+  let remaining = (toeicSt.active || []).filter((k) => !doneSet.has(k));
+  const finishedAllInBatch = remaining.length === 0;
+  // Nếu bấm tay khi chưa đánh dấu từ nào trong 10 từ hiện tại -> xoay sang 10 từ kế tiếp để đổi gió
+  if (manual && remaining.length >= TOEIC_BATCH) {
+    toeicSt.cursor = ((Number(toeicSt.cursor) || 0) + remaining.length) % toeicPool.length;
+    remaining = [];
+  }
+  const need = TOEIC_BATCH - remaining.length;
+  const fresh = [];
+  const start = Number(toeicSt.cursor) || 0;
+  let scanned = 0;
+  for (let i = 0; i < toeicPool.length && fresh.length < need; i++) {
+    scanned = i + 1;
+    const k = toeicPool[(start + i) % toeicPool.length].w.toLowerCase();
+    if (!doneSet.has(k) && !remaining.includes(k) && !fresh.includes(k)) fresh.push(k);
+  }
+  toeicSt.cursor = (start + scanned) % toeicPool.length;
+  if (!fresh.length && !remaining.length) {
+    toeicSt.active = [];
+    saveToeicSt();
+    renderToeic();
+    toast("🏆 Chúc mừng! Bạn đã thuộc trọn bộ 300 từ ETS TOEIC Reading 950+!");
+    return;
+  }
+  if (finishedAllInBatch && fresh.length) toeicSt.batch = (Number(toeicSt.batch) || 1) + 1;
+  toeicSt.active = [...remaining, ...fresh];
+  toeicRevealed.clear();
+  toeicView = "active";
+  saveToeicSt();
+  renderToeic();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast(finishedAllInBatch
+    ? `🎉 Hoàn thành đợt trước! Đã tự động nạp ${fresh.length} từ mới (Đợt ${toeicSt.batch})`
+    : `Đã nạp ${fresh.length} từ mới vào danh sách đang học`);
+}
+
+function highlightToeic(sentence, word) {
+  const safe = esc(sentence);
+  const stem = esc(word).replace(/(?:e|y)$/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (stem.length >= 3) {
+    const re = new RegExp(`\\b(${stem}[a-z']*)`, "gi");
+    if (re.test(safe)) return safe.replace(re, "<mark>$1</mark>");
+  }
+  return highlight(sentence, word);
+}
+
+function toeicCardHtml(it, doneSet) {
+  const key = it.w.toLowerCase();
+  const isDone = doneSet.has(key);
+  const isSaved = Boolean(words[key] && hasVi(words[key].vi));
+  const isRev = toeicRevealed.has(key);
+  const pCls = posCls(it.pos);
+  const savedAudio = (words[key] && words[key].audio) || "";
+  const cols = (it.cols || []).length
+    ? `<div class="cols">${it.cols.map(([en, vi]) =>
+        `<span class="col" title="${esc(vi || "")}"><b>${esc(en)}</b>${vi ? ` <i class="t-mask">${esc(vi)}</i>` : ""}</span>`).join("")}</div>`
+    : "";
+  const syn = (it.syn || []).length ? `<div class="syn">≈ ${esc(it.syn.join(", "))}</div>` : "";
+  const ex = it.ex && it.ex[0]
+    ? `<div class="ex"><p class="en">“${highlightToeic(it.ex[0], it.w)}” ${playBtn(it.ex[0], "", true)}</p>
+       ${it.ex[1] ? `<p class="tr t-mask">${esc(it.ex[1])}</p>` : ""}</div>`
+    : "";
+
+  return `
+    <div class="item p-${pCls}${isDone && toeicView === "active" ? " t-done" : ""}${isRev ? " t-rev" : ""}" data-tkey="${esc(key)}">
+      <div class="top">
+        <span class="word" data-word="${esc(it.w)}" title="Xem ảnh">${esc(it.w)}</span>
+        <span class="ipa">${esc(it.ipa || "")}</span>
+        <span class="t-cat">${esc(TOEIC_SHORT_CAT[it.cat] || "ETS 950")}</span>
+        <span class="acts">
+          ${playBtn(it.w, savedAudio)}
+          <button class="t-save${isSaved ? " saved" : ""}" data-tsave="${esc(key)}" title="Lưu sang sổ Từ vựng cá nhân">${isSaved ? "Đã lưu" : "+ Sổ"}</button>
+          <button class="t-check${isDone ? " done" : ""}" data-tdone="${esc(key)}" title="Đánh dấu đã thuộc">${isDone ? "✓ Đã thuộc" : "✓ Thuộc"}</button>
+        </span>
+      </div>
+      <div class="vi t-mask"><div class="vrow">${posLabel(it.pos, true)}${esc(it.vi)}</div></div>
+      ${syn}${cols}${ex}
+    </div>`;
+}
+
+function renderToeic() {
+  const el = $("tab-toeic");
+  if (!el) return;
+  if (!toeicPool.length) {
+    el.innerHTML = `<div class="empty">Đang tải kho 300 từ ETS TOEIC 950…</div>`;
+    return;
+  }
+  ensureToeicBatch();
+  const doneSet = new Set(toeicSt.done || []);
+  const active = toeicSt.active || [];
+  const doneInActive = active.filter((k) => doneSet.has(k)).length;
+  const pct = active.length ? Math.round((doneInActive / active.length) * 100) : 100;
+  const q = (tab === "toeic" ? qEl.value : "").trim().toLowerCase();
+
+  const chips = [
+    { id: "active", label: `Đang học (${active.length})` },
+    { id: "done", label: `Đã thuộc (${doneSet.size})` },
+    ...Object.entries(TOEIC_CATS).map(([id, label]) => ({
+      id,
+      label: `${TOEIC_SHORT_CAT[id]} (${toeicPool.filter((x) => x.cat === id).length})`
+    }))
+  ];
+
+  let list = [];
+  if (q) {
+    list = toeicPool.filter((it) => {
+      const hay = [it.w, it.vi, ...(it.syn || []), ...(it.cols || []).flat(), ...(it.ex || [])].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  } else if (toeicView === "active") {
+    list = active.map((k) => toeicMap[k]).filter(Boolean);
+  } else if (toeicView === "done") {
+    list = [...doneSet].reverse().map((k) => toeicMap[k]).filter(Boolean);
+  } else {
+    list = toeicPool.filter((it) => it.cat === toeicView);
+  }
+
+  const moreLabel = doneInActive > 0 ? `+ Nạp bù ${doneInActive} từ mới` : "Đổi 10 từ khác ↻";
+
+  el.innerHTML = `
+    <div class="t-head">
+      <div class="t-top">
+        <div>
+          <div class="t-title">
+            <b>Đợt ${toeicSt.batch || 1} · ETS Reading 950</b>
+            <span class="t-pill">Đã thuộc ${doneSet.size}/${toeicPool.length}</span>
+          </div>
+          <div class="t-sub">Thuộc hết 10 từ đợt này sẽ tự động mở 10 từ tiếp theo</div>
+        </div>
+        <div class="t-tools">
+          <button class="t-btn${toeicMasked ? " on" : ""}" data-tact="mask" title="Làm mờ tiếng Việt để tự nhẩm nghĩa">👁 Che nghĩa</button>
+          <button class="t-btn" data-tact="shuffle" title="Xáo trộn thứ tự đợt này">🔀</button>
+        </div>
+      </div>
+      <div class="t-bar"><div style="width:${pct}%"></div></div>
+      <div class="t-foot">
+        <span>Tiến độ đợt này: <b>${doneInActive}/${active.length}</b> từ</span>
+        <button class="t-more" data-tact="more">${moreLabel}</button>
+      </div>
+      ${toeicMasked ? `<div class="t-hint">Đang bật Che nghĩa — tự nhẩm nghĩa rồi chạm vào thẻ bất kỳ để xem đáp án.</div>` : ""}
+    </div>
+    ${q
+      ? `<div class="pick-head"><b>Kết quả tìm kiếm “${esc(q)}”</b><span>${list.length} từ trong kho 300 từ</span></div>`
+      : `<div class="t-chips">${chips.map((c) =>
+          `<button class="t-chip${toeicView === c.id ? " on" : ""}" data-tview="${c.id}">${esc(c.label)}</button>`).join("")}</div>`}
+    <div class="${toeicMasked ? "t-masked" : ""}">
+      ${list.length
+        ? list.map((it) => toeicCardHtml(it, doneSet)).join("")
+        : `<div class="empty">${toeicView === "done" ? "Chưa có từ nào đánh dấu Đã thuộc.<br>Học xong từ nào bạn bấm <b>✓ Thuộc</b> nhé." : "Không thấy từ nào khớp."}</div>`}
+    </div>`;
+}
+
+async function saveToeicToNotebook(key) {
+  const it = toeicMap[key];
+  if (!it) return;
+  if (words[key] && hasVi(words[key].vi)) return toast(`"${it.w}" đã có trong sổ Từ vựng`);
+  const now = Date.now();
+  const terms = it.vi.split(/[;,]/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+  const entry = {
+    ...(words[key] || {}),
+    word: it.w,
+    lemma: (words[key] && words[key].lemma) || "",
+    ipa: it.ipa || "",
+    audio: (words[key] && words[key].audio) || "",
+    pos: [it.pos],
+    vi: { main: it.vi, byPos: [{ pos: it.pos, terms: terms.length ? terms : [it.vi] }] },
+    synonyms: it.syn || [],
+    collocations: (it.cols || []).map(([en, vi]) => ({ en, vi })),
+    example: it.ex && it.ex[0] ? { en: it.ex[0], vi: it.ex[1] || "" } : null,
+    count: (words[key] && words[key].count) || 1,
+    firstSeen: (words[key] && words[key].firstSeen) || now,
+    lastSeen: now,
+    history: (words[key] && words[key].history && words[key].history.length) ? words[key].history : [now],
+    infoV: 4,
+    colV: 1
+  };
+  words[key] = entry;
+  store.set("words", words);
+  render();
+  toast(`Đã lưu "${it.w}" vào sổ Từ vựng`);
+  // Lấy thêm link audio chuẩn từ điển (nếu có) rồi đồng bộ lên Google Sheet
+  try {
+    if (!entry.audio) {
+      const d = await fetchDict(it.w);
+      if (d && d.audio && words[key]) {
+        words[key].audio = d.audio;
+        store.set("words", words);
+        renderToeic();
+      }
+    }
+  } catch (e) { /* không sao nếu offline */ }
+  postUpsertPhone([{ key, ...words[key] }]).catch(() => {});
+}
+
+async function loadToeicPool() {
+  try {
+    const res = await fetch("toeic950.json");
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) return;
+    toeicPool = list;
+    toeicMap = Object.fromEntries(list.map((x) => [x.w.toLowerCase(), x]));
+    store.set("toeicPool", list);
+    ensureToeicBatch();
+    renderToeic();
+  } catch (e) {
+    if (toeicPool.length) renderToeic();
+  }
+}
 
 // Nghe phát âm, xem ảnh, bấm biểu đồ
 document.querySelector("main").addEventListener("click", (e) => {
@@ -1008,6 +1320,57 @@ document.querySelector("main").addEventListener("click", (e) => {
     const [scope, id] = s.dataset.sel.split("|");
     sel[scope] = sel[scope] === id ? null : id;
     scope === "hard" ? renderHard() : renderStats();
+    return;
+  }
+  const tact = e.target.closest("[data-tact]");
+  if (tact) {
+    const act = tact.dataset.tact;
+    if (act === "mask") {
+      toeicMasked = !toeicMasked;
+      toeicRevealed.clear();
+      renderToeic();
+    } else if (act === "shuffle") {
+      toeicSt.active = [...(toeicSt.active || [])].sort(() => Math.random() - 0.5);
+      saveToeicSt();
+      renderToeic();
+    } else if (act === "more") {
+      advanceToeicBatch(true);
+    }
+    return;
+  }
+  const tview = e.target.closest("[data-tview]");
+  if (tview) {
+    toeicView = tview.dataset.tview;
+    renderToeic();
+    return;
+  }
+  const tsave = e.target.closest("[data-tsave]");
+  if (tsave) {
+    saveToeicToNotebook(tsave.dataset.tsave);
+    return;
+  }
+  const tdone = e.target.closest("[data-tdone]");
+  if (tdone) {
+    const k = tdone.dataset.tdone;
+    const set = new Set(toeicSt.done || []);
+    set.has(k) ? set.delete(k) : set.add(k);
+    toeicSt.done = [...set];
+    saveToeicSt();
+    renderToeic();
+    // Nếu đang ở mục Đang học và vừa tích thuộc hết cả 10 từ trong đợt -> tự động nạp 10 từ mới!
+    if (toeicView === "active" && !qEl.value.trim() &&
+        (toeicSt.active || []).length > 0 && (toeicSt.active || []).every((x) => set.has(x))) {
+      setTimeout(() => advanceToeicBatch(false), 450);
+    }
+    return;
+  }
+  if (toeicMasked && tab === "toeic") {
+    const tcard = e.target.closest("[data-tkey]");
+    if (tcard) {
+      const k = tcard.dataset.tkey;
+      toeicRevealed.has(k) ? toeicRevealed.delete(k) : toeicRevealed.add(k);
+      tcard.classList.toggle("t-rev");
+    }
   }
 });
 
@@ -1400,6 +1763,7 @@ $("setupSave").addEventListener("click", () => {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cfg) load(); });
 
 showTab("days");
+loadToeicPool();
 if (cfg) { render(); if (store.get("at", 0)) stamp(store.get("at", 0)); }
 load();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
